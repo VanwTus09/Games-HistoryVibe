@@ -12,6 +12,7 @@ try{
  }
  browser=await chromium.launch({channel:process.env.CHANNEL||'chrome'})
  const page=await browser.newPage({viewport:{width:1280,height:720}})
+ const rescue=process.env.PORT_ROUTE==='rescue'
  const alternate=process.env.PORT_ROUTE==='steal'
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
@@ -31,7 +32,8 @@ try{
  try{
   await page.goto(url+'#test')
   await wait(()=>window.observe)
-  await snap('port')
+  await snap('prologue')
+  await press('c');await snap('port')
   await page.mouse.move(455,360);await page.mouse.move(620,375,{steps:5})
   assert.ok(Math.abs((await state()).yaw)>.6)
   await press('c');await press('m')
@@ -41,6 +43,13 @@ try{
   assert.equal((await state()).s.stage,0)
   await choose('river');await go('s','z',14.6);await press('e')
   assert.ok((await state()).player.boat)
+  if(rescue){
+   await page.keyboard.down('w')
+   try{await wait(()=>!document.getElementById('use').hidden&&document.getElementById('use').textContent.includes('Kéo Bảy'))}
+   finally{await page.keyboard.up('w')}
+   await snap('rescue');await press('e')
+   assert.ok((await state()).s.saved)
+  }
   await press('t');await wait(()=>!!observe().race)
   await wait(()=>document.getElementById('goal').textContent.includes('Vòng'))
   await snap('race')
@@ -63,6 +72,9 @@ try{
    await press('t')
    await press('c')
   }
+  if(rescue){
+   await go('w','z',20.6)
+  }
   await go('d','x',41.4);await press('e')
   assert.ok(!(await state()).player.boat)
   await go('w','z',5.37);await press('e');await choose('accept')
@@ -75,7 +87,20 @@ try{
   }
   assert.equal((await state()).fight.guards[1].hp,0)
   await wait(()=>!observe().fight.heat)
-  if(alternate){
+  if(rescue){
+   await go('a','x',34.4);await go('w','z',-17.85)
+   await press('e');await choose('testify')
+   assert.equal((await state()).fight.heat,0)
+   await go('a','x',-33.8);await go('s','z',5.13)
+   await go('a','x',-41.8);await press('e')
+   await snap('witness');await choose('truth')
+   assert.equal((await state()).s.ending,'truth')
+   await page.reload();await wait(()=>window.observe)
+   assert.equal((await state()).s.ending,'truth')
+   assert.equal((await state()).s.cash,20)
+   assert.deepEqual(errors,[])
+   console.log('PASS river rescue, testimony, truth, reload')
+  }else if(alternate){
    await go('a','x',34.4);await go('w','z',-17.85)
    await press('e');await choose('steal')
    assert.equal((await state()).fight.heat,3)

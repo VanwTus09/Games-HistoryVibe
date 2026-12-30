@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {player,blank,deliver,restore,board,solid,nearby,beginRace,checkRace,move,trade,battle,tick,slash,guard,alarm} from '../../src/port/game.js'
+import {waiting,rescue,drift,survivor,rescueTime,player,blank,deliver,restore,board,solid,nearby,beginRace,checkRace,move,trade,battle,tick,slash,guard,alarm} from '../../src/port/game.js'
 
 test('History prompt gates the cargo. A merchant can earn enough to buy the ledger.',()=>{
  const s=blank()
@@ -30,6 +30,56 @@ test('Stolen ledger can be sold, trade remains open and malformed saves reset',(
  for(const raw of ['{','null',...[
   {stage:3},{ending:'invalid'},{cash:-2},{bag:[1,2,4]},{deals:1.5},{paid:0}
  ].map(diff=>JSON.stringify({...s,...diff}))])assert.deepEqual(restore(raw),blank())
+})
+test('The witness requires a boat, proximity and an open window. A race pauses the countdown.',()=>{
+ const s=blank(),p={...survivor,boat:false}
+ assert.ok(deliver(s,0,'river'))
+ assert.equal(rescue(p,s),false)
+ p.boat=true
+ assert.equal(rescue({...p,x:25},s),false)
+ const race=beginRace(p)
+ assert.equal(rescue(p,s,race),false)
+ assert.equal(drift(s,65,race),false)
+ assert.equal(s.left,rescueTime)
+ drift(s,44.9)
+ assert.equal(rescue(p,s),true)
+ assert.equal(rescue(p,s),false)
+ assert.equal(waiting(s),false)
+ assert.deepEqual(restore(JSON.stringify(s)),s)
+ assert.ok(deliver(s,1))
+ assert.ok(deliver(s,2,'testify'))
+ assert.equal(deliver(s,4,'truth'),false)
+ assert.ok(deliver(s,3,'truth'))
+ assert.equal(s.cash,20)
+ assert.equal(s.ending,'truth')
+ assert.deepEqual(restore(JSON.stringify(s)),s)
+})
+test('Missing the rescue or leaving early preserves both original ledger paths',()=>{
+ for(const timeout of [true,false]){
+  const s=blank()
+  deliver(s,0,'river')
+  if(timeout){
+   assert.equal(drift(s,45),true)
+   assert.equal(drift(s,1),false)
+  }
+  deliver(s,1)
+  assert.equal(rescue({...survivor,boat:true},s),false)
+  assert.equal(deliver(s,2,'testify'),false)
+  assert.ok(deliver(s,2,'steal'))
+  assert.equal(deliver(s,3,'truth'),false)
+  assert.ok(deliver(s,3,'finish'))
+ }
+})
+test('Legacy port saves retain goods, progress and their ending',()=>{
+ const old={stage:1,cash:51,deals:3,bag:[1,2,0],paid:false,ending:''}
+ const migrated=restore(JSON.stringify(old))
+ assert.equal(migrated.left,rescueTime)
+ assert.deepEqual(migrated.bag,old.bag)
+ const end=restore(JSON.stringify({...old,stage:4,ending:'justice',paid:true}))
+ assert.equal(end.method,'pay')
+ assert.equal(end.ending,'justice')
+ for(const bad of [{left:-2},{left:46},{saved:true},{method:'testify'}])
+  assert.deepEqual(restore(JSON.stringify({...migrated,...bad})),blank())
 })
 test('No walking into water or houses and only the three docks support disembarking',()=>{
  const s=blank(),p=player()

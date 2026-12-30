@@ -1,4 +1,16 @@
-# Sử Việt · 2.4.0
+# Sử Việt · 2.5.0
+
+## Fire on the river
+
+The opening plays in the live scene. A key press, tap or click hands control to the player immediately. Reduced motion skips the shot. The 45-second rescue window begins after the quiz. Bring the boat within 4.3 metres of Bảy to pull him aboard. Delivering the chest first ends the rescue window. His testimony avoids the 32-coin fee and the pursuit. At the west pier, the player can forgo the reward to bring the fishing families forward.
+
+Version 2.4 saves retain their progress and purchases. Players with an active delivery receive a full rescue window. The game checkpoints the timer every five seconds and on story actions. A later save can replay the chapter through the pause menu, which resets only the port.
+
+The [surface renderer](src/port/materials.js) combines local [CC0 maps](public/port/README.md) with a reflected camera view. Low quality disables dynamic shadows and refreshes the reflection less often. The [river scene](src/port/incident.js) and [townspeople](src/port/people.js) are generated in Three.js. The hero and patrols retain their Blender rigs.
+
+To verify the witness route in PowerShell, run `$env:PORT_ROUTE='rescue'` followed by `node tests/port/browser.mjs`. Run `Remove-Item Env:PORT_ROUTE` to return to the paid route. `node tests/port/touch.mjs` runs Chrome touch emulation against the offline build.
+
+## 2.4.0
 
 ## Hội An
 

@@ -6,13 +6,21 @@
 
 ## Dấu son trên bến
 
-A porter asks you to carry a sealed medicine chest across town. The delivery turns into a hunt for a forged seal. Follow the ledger to the eastern alley, earn a bribe by trading silk, pottery and pepper, or steal it and shake the patrols. Your last delivery determines whose story survives.
+A boat is burning on the Thu Bồn. Loan says it was empty. Someone in the water calls her name.
+
+[![Bảy calls for help beside a burning boat](media/port/fire.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+
+Once you accept the chest, you have **45 seconds of play** to rescue Bảy. Return to the tip of the central pier and press **E**. Hold **W** to approach the plank, then press **E** when prompted. The map, menus and boat race suspend the countdown. You can also leave for the eastern warehouse on foot.
+
+[Rescue Bảy](media/port/rescue.jpg) and he can testify. A page torn from the ledger opens a third ending at the western pier. You can still trade to buy the ledger or snatch it and outrun the patrols.
 
 Use **WASD** to move or steer, **Shift** to sprint, **Space** to dash, **E** to interact and **M** to check the map. Move the mouse to look around. After the warehouse encounter, **left click / J** attacks and **right click / K** guards. Time a block just before impact to parry. On touch devices, steer with the stick, swipe to look and tap the contextual controls.
 
 [![A boat race on the Thu Bồn](media/port/race.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
 
 Walk to the end of any of the three piers and press **E** to board. Sail to another dock, or press **T** for a six-gate race. The yellow dot is your next gate. Aim with the mouse and steer through it before time runs out. Press **Esc** for settings and links to the other chapters.
+
+See [the surface credits](public/port/README.md) for the sky, wood, plaster, stone and tile maps.
 
 The port is a fictional interpretation of 17th-century Hội An. The wooden shopfronts, quays and market draw on [UNESCO’s account of Hội An](https://whc.unesco.org/en/list/948/) and [the local heritage centre’s study of the trading port](https://hoianheritage.net/uploads/download/files/ban-tin-2-2021.pdf#page=26). The map, characters, trade prices and events are invented for this game.
 

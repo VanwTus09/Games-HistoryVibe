@@ -8,6 +8,14 @@ button:hover,a:hover{filter:brightness(1.19)}
 button:active{transform:scale(.96)}
 button:focus-visible,a:focus-visible{outline:2px solid #d98e34}
 body>canvas{display:block;cursor:crosshair}
+#scene{display:none;pointer-events:none}
+.opening #hud{opacity:0}
+.opening #scene{display:grid;position:fixed;inset:0;padding:11vh 6vw 6vh;grid-template-rows:auto auto 1fr auto;align-items:end;background:linear-gradient(#110e0c99,transparent 40%,transparent 58%,#110e0cf0);text-shadow:0 2px 9px #160d09}
+#scene small{font-weight:600;letter-spacing:.18em;color:var(--gold)}
+#scene strong{font:600 clamp(26px,4vw,68px)/1.55 var(--serif)}
+#scene span{text-align:center;font:600 clamp(16px,2vw,28px) var(--serif);padding:0 0 4vh}
+#scene em{text-align:center;font:12px 'Be Vietnam Pro',sans-serif;color:#f2ddb9}
+.pin.job.rescue b,.pin.job.rescue svg{background:#ac5b11}
 #load,#modal{position:fixed;inset:0;display:grid;place-content:center;z-index:4;background:#201d17;color:var(--gold);font:600 23px var(--serif)}
 #hud{position:fixed;inset:0;pointer-events:none;--gap:clamp(18px,2.3vw,54px);background:radial-gradient(ellipse 75% 85% at 50% 48%,transparent 52%,#23141f49 83%,#150b12a6 110%)}
 #vitals,#wallet,#tools,#order,#radar,#note,#use,.guide,.pin,#blood,#touch{position:absolute}

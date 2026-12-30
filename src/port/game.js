@@ -15,14 +15,35 @@ export const people=[
  {x:0,z:-36,name:'Chủ hiệu',icon:'coins'}
 ]
 export const pins=[...people,...markets,...docks.map(x=>({x,z:15,name:'Xuống thuyền',icon:'sailboat',dock:true}))]
+export const survivor={x:18,z:26,name:'Cứu Bảy',icon:'anchor'}
+export const rescueId=pins.length,rescueTime=45
+export const waiting=s=>s.stage===1&&!s.saved&&s.left>0
+export function drift(s,dt,race){
+ if(!waiting(s)||race)return false
+ s.left=Math.max(0,s.left-dt)
+ return !s.left
+}
+export function rescue(p,s,race){
+ if(race||nearby(p,s)!==rescueId)return false
+ s.saved=true;s.left=0
+ return true
+}
 export const missions=['Gặp chị Loan','Giao hòm ở kho Đông','Lấy sổ của thầy ký','Định đoạt cuốn sổ','Tự do khám phá']
-export const blank=()=>({stage:0,cash:12,bag:[0,0,0],ending:'',paid:false,deals:0})
+export const blank=()=>({stage:0,cash:12,bag:[0,0,0],ending:'',paid:false,deals:0,saved:false,left:0,method:''})
 export function restore(raw){
  try{
   const s=JSON.parse(raw)
+  // Existing port saves predate the witness and the ledger method.
+  if(!('saved' in s)){
+   s.saved=false;s.left=s.stage===1?rescueTime:0
+   s.method=s.stage>=3?(s.paid?'pay':'steal'):''
+  }
+  if(typeof s.saved!=='boolean'||s.saved&&!s.stage||!Number.isFinite(s.left)||s.left<0||s.left>rescueTime||
+   s.left&&(s.stage!==1||s.saved)||!['','pay','steal','testify'].includes(s.method)||
+   (s.stage>=3)!==!!s.method||s.paid!==(s.method==='pay')||!s.saved&&(s.method==='testify'||s.ending==='truth'))return blank()
   if([0,1,2,3,4].includes(s.stage)&&[s.cash,s.deals].every(n=>Number.isSafeInteger(n)&&n>=0)&&
    Array.isArray(s.bag)&&s.bag.length===3&&s.bag.every(v=>Number.isInteger(v)&&v>=0)&&s.bag.reduce((a,b)=>a+b)<=6&&
-   typeof s.paid==='boolean'&&(s.stage===4?['justice','profit'].includes(s.ending):s.ending===''))return s
+   typeof s.paid==='boolean'&&(s.stage===4?['justice','profit','truth'].includes(s.ending):s.ending===''))return s
  }catch{}
  return blank()
 }
@@ -38,14 +59,23 @@ export const targets=s=>s.stage===3?[3,4]:s.stage<3?[s.stage]:[]
 export function deliver(s,i,choice){
  if(!targets(s).includes(i))return false
  if(i===0&&choice!=='river')return false
- if(i===1)s.cash+=8
+ if(i===0)s.left=rescueTime
+ if(i===1){s.left=0;s.cash+=8}
  if(i===2){
-  if(!['steal','pay'].includes(choice))return false
+  if(!['steal','pay','testify'].includes(choice)||choice==='testify'&&!s.saved)return false
   if(choice==='pay'&&s.cash<32)return false
-  s.paid=choice==='pay'
+  s.method=choice;s.paid=choice==='pay'
   if(s.paid)s.cash-=32
  }
- if(i>=3){s.ending=i===3?'justice':'profit';s.cash+=i===3?20:80}
+ if(i>=3){
+  if(choice==='truth'){
+   if(i!==3||!s.saved)return false
+   s.ending='truth'
+  }else{
+   s.ending=i===3?'justice':'profit'
+   s.cash+=i===3?20:80
+  }
+ }
  s.stage++
  return true
 }
@@ -88,6 +118,7 @@ export function checkRace(p,s,race,dt){
  }
 }
 export function nearby(p,s){
+ if(p.boat&&waiting(s)&&dist(p,survivor)<4.3)return rescueId
  if(p.boat)return pins.findIndex(k=>k.dock&&Math.abs(k.x-p.x)<4.3&&p.z<23)
  const options=targets(s)
  for(const i of options)if(dist(p,pins[i])<2.7)return i

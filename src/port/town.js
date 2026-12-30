@@ -2,18 +2,22 @@ import * as T from 'three'
 import {glow} from '../3d/world.js'
 import {docks,markets,buildings,pi} from './game.js'
 
+import {surfaces,weather,canopy} from './materials.js'
+const scanned=surfaces()
 const timber=0x673426,dark=0x391f22,red=0xad311e,gold=0xefad47,stone=0x928073
+const hill=new T.SphereGeometry(1,36,24)
 const box=new T.BoxGeometry(),pole=new T.CylinderGeometry(1,1,1,8),orb=new T.SphereGeometry(1,10,6),cone=new T.ConeGeometry(1,1,9)
-const matte=new T.MeshStandardMaterial({roughness:.92,flatShading:true})
+const matte=new T.MeshStandardMaterial({roughness:.92})
 const lit=new T.MeshBasicMaterial()
 function batch(root){
  const groups=new Map(),dummy=new T.Object3D()
- function piece(geo,colour,x,y,z,w,h,d,rx=0,ry=0,rz=0,bright=false){
-  const id=geo.id*2+Number(bright)
-  if(!groups.has(id))groups.set(id,{geo,bright,items:[]})
+ function piece(geo,colour,x,y,z,w,h,d,rx=0,ry=0,rz=0,bright=false,kind){
+  const mat=kind?scanned[kind]:bright?lit:geo===box&&Math.max(w,h,d)>.38?scanned.planks:matte
+  const id=geo.id+"-"+mat.id
+  if(!groups.has(id))groups.set(id,{geo,mat,bright,items:[]})
   dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(w,h,d)
   dummy.updateMatrix()
-  groups.get(id).items.push([dummy.matrix.clone(),new T.Color(colour)])
+  groups.get(id).items.push([dummy.matrix.clone(),new T.Color(colour).multiplyScalar(!kind&&mat===scanned.planks?3.1:bright?.61:1)])
  }
  const b=(...args)=>piece(box,...args)
  function rod(c,a,z,r=.028){
@@ -21,7 +25,7 @@ function batch(root){
   const rot=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.clone().normalize()))
   u.lerp(v,.5);piece(pole,c,u.x,u.y,u.z,r,dir.length(),r,rot.x,rot.y,rot.z)
  }
- function lamp(x,y,z,size=1,c=0xff4727){
+ function lamp(x,y,z,size=1,c=0xe34c27){
   const s=size
   piece(orb,c,x,y,z,.235*s,.315*s,.235*s,0,0,0,true)
   for(const k of [-1,1]){
@@ -31,32 +35,66 @@ function batch(root){
   piece(pole,red,x,y-.46*s,z,.028*s,.27*s,.028*s)
  }
  function finish(){
-  for(const {geo,bright,items} of groups.values()){
-   const obj=new T.InstancedMesh(geo,bright?lit:matte,items.length)
+  for(const {geo,mat,bright,items} of groups.values()){
+   const obj=new T.InstancedMesh(geo,mat,items.length)
    items.forEach(([matrix,c],i)=>{obj.setMatrixAt(i,matrix);obj.setColorAt(i,c)})
    obj.castShadow=!bright;obj.receiveShadow=!bright;root.add(obj)
   }
  }
  return {b,rod,piece,lamp,finish}
 }
-function vessel(scene,junk){
+// Loft the keel and gunwales along a curved waterline. All boats share one hull.
+function buildHull(){
+ const positions=[],colors=[],uv=[],indices=[]
+ function strip(a,b,color){
+  const c=new T.Color(color).multiplyScalar(2.65)
+  for(let i=0;i<=40;i++){
+   const u=i/20-1,w=.87-.56*u*u-.23*u**6,rise=.42*u*u
+   const n=positions.length/3
+   for(const [x,y] of [a,b]){
+    positions.push(x*w,y+rise,u*2.53)
+    colors.push(c.r,c.g,c.b);uv.push(u*1.2,y+x*.3)
+   }
+   if(i)indices.push(n-2,n-1,n,n,n-1,n+1)
+  }
+ }
+ for(const k of [-1,1]){
+  const curve=[[0,-.08],[.54,.01],[.86,.17],[.97,.34],[1,.47],[.92,.47],[.77,.22],[0,.22]]
+  const paint=[dark,timber,0xac5637,timber,0xeab46a,dark,0xaa6642]
+  for(let j=0;j<paint.length;j++){
+   const pt=([x,y])=>[x*k,y]
+   strip(pt(curve[j]),pt(curve[j+1]),paint[j])
+  }
+ }
+ for(const k of [-1,1]){
+  const n=positions.length/3
+  positions.push(-.08,.89,2.53*k,.08,.89,2.53*k,0,.34,2.53*k)
+  for(let j=0;j<3;j++)colors.push(.52,.26,.14)
+  uv.push(0,0,.1,0,.05,.25);indices.push(n,n+1,n+2)
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setIndex(indices);g.computeVertexNormals()
+ return new T.Mesh(g,new T.MeshStandardMaterial({map:scanned.planks.map,normalMap:scanned.planks.normalMap,
+  vertexColors:true,side:T.DoubleSide,roughness:.92}))
+}
+const hull=buildHull()
+export function vessel(scene,junk){
  const root=new T.Group();scene.add(root)
  const {b,piece,rod,lamp,finish}=batch(root)
- for(let i=-5;i<=5;i++){
-  const w=.86-i*i*.021
-  b(timber,0,.09+i*i*.014,i*.45,w*2,.28,.47)
-  for(const k of [-1,1]){
-   b(dark,k*w,.22+i*i*.014,i*.45,.13,.48,.47)
-   b(gold,k*w,.46+i*i*.014,i*.45,.14,.064,.47)
-  }
-  if(junk){
-   for(const k of [-1,1]){
-    b(0x93462e,k*w,.18+i*i*.014,i*.45,.15,.19,.48)
-    piece(pole,gold,k*w,.68+i*i*.014,i*.45,.026,.42,.026)
-    b(timber,k*w,.88+i*i*.014,i*.45,.075,.052,.48)
+ const shell=hull.clone();shell.castShadow=shell.receiveShadow=true;root.add(shell)
+ for(let i=-4;i<=4;i++){
+  const u=i/5,w=.85-.56*u*u-.23*u**6,h=.42*u*u
+  if(junk)for(const k of [-1,1]){
+   piece(pole,gold,k*w,.63+h,i*.504,.022,.37,.022)
+   if(i<4){
+    const v=(i+1)/5
+    rod(timber,[k*w,.81+h,i*.504],[k*(.85-.56*v*v-.23*v**6),.81+.42*v*v,(i+1)*.504],.036)
    }
   }
-  if(i%2===0)b(0x9f5931,0,.29+i*i*.014,i*.45,w*2,.09,.32)
+  if(i%2===0)b(0xad7246,0,.29+h,i*.504,w*1.78,.09,.29)
  }
  if(!junk){
   for(const k of [-1,1]){
@@ -97,56 +135,13 @@ export function town(scene){
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const pick=list=>list[Math.floor(rnd()*list.length)]
  const {b,rod,piece,lamp,finish}=batch(scene)
- scene.background=new T.Color(0xffd8a2)
- scene.fog=new T.FogExp2(0xf2b88b,.0136)
- const sky=new T.Mesh(new T.SphereGeometry(180,36,20),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,
-  vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 v; void main(){
-   vec3 d=normalize(v);float f=length(d-normalize(vec3(-.44,.286,-1.)));
-   vec3 c=mix(vec3(1.,.63,.36),vec3(.12,.5,.66),smoothstep(.02,.56,d.y));
-   c+=vec3(1.,.49,.18)*.18/(f+.1)+vec3(.65)*(1.-smoothstep(.053,.061,f));
-   gl_FragColor=vec4(c,1.);
-   #include <colorspace_fragment>
-  }`}))
- scene.add(sky)
- const sun=new T.DirectionalLight(0xffdeb0,2.42)
- sun.position.set(-32,43,-24)
- sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
- Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:1,far:156})
- sun.shadow.normalBias=.035;sun.shadow.bias=-.00022
- scene.add(sun,sun.target,new T.HemisphereLight(0xfff2df,0xc6a8a6,1.63))
- const water=new T.Mesh(new T.PlaneGeometry(171,45),new T.ShaderMaterial({
-  uniforms:{time:{value:0}},
-  vertexShader:`varying vec2 p; void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform float time; varying vec2 p;
-  float noise(vec2 p){return fract(sin(dot(p,vec2(52.37,12.77)))*44562.32);}
-  void main(){
-    float x=p.x,z=p.y,t=time;
-    float wave=sin(z*7.+sin(x*1.9+t)+t)+.62*sin(z*12.-t*1.8+x*.63)+.24*sin(z*24.+t*2.9-x*2.);
-    float light=pow(max(.0,wave*.5),8.);
-    light*=smoothstep(.35,.85,noise(floor(vec2(x*2.8+sin(z*5.),z*14.+t*1.8))));
-    light+=.12*sin(z*31.+x*4.+sin(x*12.+t*4.))*wave;
-    vec3 a=mix(vec3(.024,.19,.22),vec3(.105,.46,.39),.43+.25*wave);
-    float sheen=pow(.5+.5*cos(x*.54+wave*.41),5.)*smoothstep(2.,20.,z);
-    a*=1.-.42*smoothstep(10.,20.,z)-.18*smoothstep(8.,19.,-z);
-    light=max(light,.0);
-    gl_FragColor=vec4(a+vec3(1.,.51,.15)*sheen*.68+vec3(1.,.85,.49)*light*.9,1.);
-    #include <colorspace_fragment>
-  }`
- }))
- water.rotation.x=-pi/2;water.position.set(0,-.57,30);scene.add(water)
+ const panel=(kind,c,x,y,z,w,h,d,r=0)=>piece(box,c,x,y,z,w,h,d,r,0,0,false,kind)
+ scene.background=new T.Color(0xc4b3a3)
+ scene.fog=new T.FogExp2(0xbda493,.015)
+ const skyTick=weather(scene),foliage=canopy(scene,rnd)
  b(stone,0,-.72,-15.5,120,1.36,49)
  for(let i=-40;i<=40;i++)b(pick([stone,0xa0947e,0x797768]),i*1.49,-.39,8.8,1.47,.78,.4)
- // Staggered stone courses with fine lime joints on the waterfront.
- for(let j=0;j<65;j++){
-  const z=8.4-j*.74
-  for(let i=-33;i<=33;i++){
-   const x=i*1.72+j%2*.86
-   if((z<-5&&z>-13||z<-23&&z>-31)&&Math.abs(x)>7&&Math.abs(x)<29)continue
-   b(pick([0xcfa67e,0xd0ad86,0xd9b997,0xd6b18d,0xc8a47c]),x,-.036,z,1.707,.072,.728)
-  }
- }
+ panel('street',0xf1d9bd,0,-.061,-15.55,119,.12,48.7)
  function sign(x,y,z,text,w,h,background='#552b1d'){
   const sheet=document.createElement('canvas')
   sheet.width=512;sheet.height=152
@@ -166,16 +161,16 @@ export function town(scene){
  function roof(x,y,z,w,d,c){
   const a=Math.atan2(d*.31,d*.5)
   for(const s of [-1,1]){
-   b(c,x,y+d*.155,z+s*d*.25,w,.15,d*.59,s*a)
+   panel('tile',0xb9aa9d,x,y+d*.155,z+s*d*.25,w,.15,d*.59,s*a)
    b(timber,x,y-.05,z+s*d*.5,w+.1,.18,.17)
-   for(let j=-w/2;j<=w/2;j+=.22)b(0x7e5141,x+j,y+d*.155+.086,z+s*d*.25,.052,.065,d*.59,s*a)
+   for(let j=-w/2;j<=w/2;j+=.19)piece(pole,0x664a3b,x+j,y,z+s*d*.5,.078,.21,.078,pi/2+s*a)
   }
   b(0x592d26,x,y+d*.31+.11,z,w+.42,.23,.21)
   for(const s of [-1,1])b(0x613526,x+s*w*.49,y+d*.31+.22,z,.76,.14,.24,0,0,s*.42)
  }
  function house(x,z,high){
   const h=high?5.84:3.28,c=pick([0xe8a039,0xeba63a,0xffce7b,0xe49945,0xd58445,0xf2c064,0x92ad99])
-  b(c,x,h/2,z,5.98,h,7.72)
+  panel('wall',pick([0xffefdd,0xeee6b6,0xe3cbaa,0xa8caca]),x,h/2,z,5.98,h,7.72)
   roof(x,h,z,6.04,8.76,pick([0x77372e,0x514049,0x903c26]))
   for(const s of [-1,1]){
    const f=z+s*3.89
@@ -243,8 +238,7 @@ export function town(scene){
    const a=i*2.4,r=rnd()*2.4
    const dx=x+r*Math.cos(a),dz=z+r*Math.sin(a)
    rod(0x73412b,[x,h*.5,z],[dx,h,dz],.082)
-   if(i%2===0)for(let j=0;j<6;j++)piece(orb,pick([0xbe4268,0xe46372,0xff9791]),dx+rnd()-.5,h+.14+rnd()*.53,dz+rnd()*1.35,.29,.34,.34)
-   piece(orb,pick([0x688641,0x526b3d,0x345f48,0x849334]),dx,h+rnd()*1.45,dz,1+rnd(),.9+rnd(),1.46)
+   foliage(dx,h+.52,dz)
   }
  }
  for(const s of [-1,1]){
@@ -283,7 +277,7 @@ export function town(scene){
   }
  }
  for(const x of docks){
-  for(let j=0;j<20;j++)b(pick([0xb37343,0xa06434,0xcd8951,0x935534]),x,-.13,9+j*.39,4.85,.255,.377)
+  for(let j=0;j<20;j++)panel('planks',pick([0xedd0a9,0xcdc2aa,0xffeace,0xceb7a2]),x,-.13,9+j*.39,4.85,.255,.377)
   for(const k of [-1,1]){
    for(const z of [9.2,12.9,16.4]){
     piece(pole,timber,x+k*2.36,-.52,z,.14,2.48,.14)
@@ -309,12 +303,22 @@ export function town(scene){
  }
  for(let i=0;i<67;i++){
   const a=i*.43,r=76+rnd()*34
-  piece(orb,pick([0x557b77,0x427376,0x41667a]),Math.cos(a)*r,0,Math.sin(a)*r,14+rnd()*18,10+rnd()*17,15+rnd()*10)
+  piece(hill,pick([0x557b77,0x427376,0x41667a]),Math.cos(a)*r,0,Math.sin(a)*r,17+rnd()*16,6+rnd()*9,17+rnd()*9)
  }
  b(0x668457,0,-.86,55,170,2,10)
  for(let i=-15;i<=15;i++){
-  piece(orb,0x405f4d,i*5,1.05,53,5.5,1.9+rnd()*3,3)
-  roof(i*5,3.1,54,5.4,6,0x77574b)
+  const x=i*5,h=i%4===0?5.7:3.2+rnd(),z=54+rnd()*.62
+  panel('wall',pick([0xc6986e,0xcda983,0xe3c492]),x,h/2,z,5,h,5.8)
+  roof(x,h,z,5.36,6,0x77574b)
+  for(const k of [-1,1]){
+   b(timber,x+k*2.26,h*.5,z-2.94,.21,h,.24)
+   b(dark,x+k*1.12,h*.42,z-2.94,1.7,h*.74,.11)
+   if(h>5)b(timber,x+k*1.1,h-.71,z-2.97,1.69,.84,.16)
+  }
+  if(i%3!==0){
+   rod(timber,[x,0,50],[x+.4,4.7,49.8],.173)
+   for(const k of [-1,0,1])foliage(x+k,3.74+rnd()*1.65,50)
+  }
  }
  for(const x of [-3.7,3.7,-6,6,-37,38]){
   for(let i=0;i<7;i++){
@@ -363,9 +367,7 @@ export function town(scene){
   }
   hoop.visible=!!race
   if(race){const v=race.path[race.index];hoop.position.set(v.x,.2,v.z);hoop.rotation.y=Math.atan2(p.x-v.x,p.z-v.z)}
-  sky.position.set(p.x,0,p.z)
-  sun.target.position.set(p.x,0,p.z);sun.position.set(p.x-32,43,p.z-24)
-  water.material.uniforms.time.value=t
+  skyTick(p,t)
   ships.forEach((o,i)=>{o.position.y=-.49+.08*Math.sin(t+i);o.rotation.z=.03*Math.sin(t*1.2+i)})
   boat.visible=p.boat
   moored.forEach(o=>o.visible=!p.boat||Math.abs(o.position.x-p.x)>5||p.z>24)

@@ -1,4 +1,4 @@
-import {escapeTime,docks,buildings,pins,markets,missions,goods,dist,targets,nearby} from './game.js'
+import {survivor,waiting,rescueId,escapeTime,docks,buildings,pins,markets,missions,goods,dist,targets,nearby} from './game.js'
 export const get=id=>document.getElementById(id)
 export const icon=k=>ASSETS.icons[k]
 const btn=(id,label,k)=>`<button data-act="${id}" aria-label="${label}" title="${label}">${icon(k)}</button>`
@@ -6,6 +6,7 @@ export const action=(id,label)=>`<button class="ink" data-act="${id}">${label}</
 export const names=['Bến Tây','Bến giữa','Bến Đông']
 export function setup(){
  document.body.insertAdjacentHTML('beforeend',`
+  <aside id="scene"><small>HỘI AN　 ·　 THẾ KỶ XVII</small><strong>Dấu son trên bến</strong><span>“Chị Loan! Em còn ở đây mà!”</span><em>Chạm hoặc bấm phím để bỏ qua</em></aside>
   <main id="hud">
    <div id="vitals"><div class="seal">Hội<br>An</div><div><b>Dấu son trên bến</b>
     <div class="track"><i id="health"></i></div><div class="track"><i id="energy"></i></div></div></div>
@@ -32,18 +33,33 @@ export function ledger(i,s,msg){
  ${goods.map((g,j)=>`<div class="lot"><b>${g} × ${s.bag[j]}</b>${action('buy'+j,'Mua '+shop.prices[j])}${action('sell'+j,'Bán '+shop.prices[j])}</div>`).join('')}
  <p class="stamp">${msg||'Chở hàng đến sạp khác để bán được giá hơn.'}</p>`,action('close','Rời sạp'),'Phố chợ · Giá tính bằng quan')
 }
-export function prompt(i,s,f){
- const title=pins[i].name
- if(i===0)panel('Chuyến hàng cuối ngày',`<p>“Cha em bị bắt vì một hòm hàng lậu. Chủ kho hứa thả ông nếu chị giao hòm thuốc này. Đi bờ hay đi thuyền đều được.”</p>
- <h3>Để nhận hàng, hãy chỉ cho Loan đường thủy qua Hội An.</h3>`,
+export function prompt(i,s){
+ if(i===0)panel('Đừng cứu chiếc thuyền!',`<p>Loan ghì tay chị. Ngoài sông, một người đang bám lấy tấm ván. Cậu gọi tên Loan.</p>
+ <p>“Bảy ở trên đó ư? Họ bảo thuyền trống mà…”</p>
+ <p>“Chị đưa hòm này tới kho Đông trước khi họ giải cha em đi. Nếu định vớt Bảy, lấy thuyền ở cuối cầu này. Nước xiết lắm.”</p>
+ <h3>Trên hòm khắc mật hiệu. Sông nào chảy qua Hội An?</h3>`,
  action('wrong','Sông Hương')+action('river','Sông Thu Bồn')+action('wrong','Sông Hồng')+'<p id="hint"></p>','Chị Loan · Bến giữa')
- if(i===1)panel('Một cái bẫy',`<p>Vừa đặt hòm xuống, chị nghe tiếng kim loại va nhau. Dưới lớp lá thuốc là một chồng con dấu giả. Trên phiếu giao hàng đã có sẵn tên chị.</p>
- <p>“Thầy ký bên ngõ Đông giữ sổ gốc. Có sổ mới cứu được cha Loan. Cầm lấy kiếm. Lính đang tới!”</p>`,action('accept','Nhận kiếm và 8 quan'),'Người khuân vác · Kho Đông')
- if(i===2)panel('Sổ đen của chủ hiệu',`<p>“Chủ hiệu dùng dấu giả đổ tội cho phu thuyền. Chị muốn cuốn sổ này thì phải trả 32 quan. Không đủ tiền ư? Hai tay lính đang đổi gác đấy.”</p>
- <p>Túi tiền còn <b>${s.cash} quan</b>. Mua lụa, gốm hoặc tiêu ở sạp gốc rồi bán lại ở sạp khác để kiếm thêm.</p>`,action('pay','Trả 32 quan')+action('steal','Giật sổ và chạy')+action('close','Quay lại sau')+'<p id="hint"></p>','Thầy ký · Ngõ Đông')
- if(i===3||i===4)panel(i===3?'Gió đổi chiều':'Giá của im lặng',`<p>${i===3?'Loan nhận ra dấu tay cha mình cạnh những chuyến hàng ông chưa từng chở. Giao sổ cho phu thuyền, họ sẽ cùng đến cửa quan.':'Chủ hiệu chất tiền lên bàn. “Đưa ta cuốn sổ. Ta đốt nó ngay. Còn lão phu thuyền ấy, ai sẽ tin lời lão?”'}</p>`,action('finish',i===3?'Minh oan · 20 quan':'Bán sổ · 80 quan')+action('close','Suy nghĩ thêm'),title+' · Chọn kết cục')
+ if(i===1)panel('Tên chị đã có trong sổ',`<p>Người giữ kho lật nắp hòm. Một khuôn dấu còn dính sáp đỏ. Bên dưới là tờ khai nhận tội phóng hỏa mang tên chị.</p>
+ <p>${s.saved?'Bảy dúi vào tay chị nửa trang sổ ướt. “Em xé được nó trước khi chủ hiệu châm lửa. Nhìn đi. Dấu này của chị Loan.”':'Một dòng chữ nhỏ ở mép giấy. “Giao tiền công khắc dấu cho Loan.” Vậy sao cha cô ấy lại bị bắt?'}</p>
+ <p>“Chạy đi! Thầy ký giữ sổ gốc ở ngõ Đông. Cầm kiếm lấy!”</p>
+ ${waiting(s)?'<p class="stamp">Nhận kiếm bây giờ sẽ lỡ cơ hội cứu Bảy.</p>':''}`,
+ action('accept','Nhận kiếm và 8 quan')+(waiting(s)?action('close','Quay ra cứu Bảy'):''),'Kho Đông · Tiếng chân ngoài cửa')
+ if(i===2)panel('Một dấu, hai món nợ',`<p>“Loan khắc trộm dấu của cha để mở kho. Một thuyền gạo cho xóm chài sau lụt. Chủ hiệu lấy khuôn ấy, bán thêm mười một thuyền rồi bắt cha nó gánh cả.”</p>
+ <p>${s.saved?'Bảy đặt mảnh giấy ướt lên bàn. Vết rách khớp đúng gáy sổ. Thầy ký tái mặt. “Cậu còn sống? Khoan, đừng gọi lính…”':'“Chị cần sổ để cứu ông ấy? Ba mươi hai quan. Ta quên cả tên chị.”'}</p>
+ <p class="stamp">Chị có ${s.cash} quan. Giật sổ sẽ báo động cả phố.</p>`,
+ (s.saved?action('testify','Để Bảy đối chất'):'')+action('pay','Trả 32 quan')+action('steal','Giật sổ và chạy')+action('close','Quay lại sau')+'<p id="hint"></p>','Thầy ký · Ngõ Đông')
+ if(i===3)panel('Ai sẽ nhận tội?',`<p>Loan đợi bên mạn đò. “Em biết trong hòm có gì. Em cứ tưởng giao được khuôn, họ sẽ tha cha. Cả chuyện lôi chị vào… em xin lỗi.”</p>
+ <p>“Cứ nộp sổ. Em nhận tội làm dấu. Tiền phu thuyền góp, chị cầm lấy.”</p>
+ ${s.saved?'<p>Bảy lắc đầu. “Trang bị xé có tên từng nhà nhận gạo. Gọi họ ra làm chứng. Nhưng phải dùng cả tiền công của chị để chuộc gạo.”</p>':''}`,
+ (s.saved?action('truth','Nhường tiền công · Mời cả xóm làm chứng'):'')+action('finish','Để Loan nhận tội · 20 quan')+action('close','Suy nghĩ thêm'),'Bến Tây · Chọn kết cục')
+ if(i===4)panel('Giá của im lặng',`<p>Chủ hiệu trải tám xâu tiền ra bàn. “Cha con nhà ấy đã đẩy chị vào chỗ chết. Chị còn định cứu họ sao?”</p>
+ <p>“Để sổ lại. Sáng mai thuyền quan sẽ đưa lão đi. Chị thì tự do.”</p>`,action('finish','Bán sổ · 80 quan')+action('close','Quay về bến Tây'),'Chủ hiệu · Chọn kết cục')
 }
-export const endings={justice:['Bến sông sạch án','Phu thuyền mang sổ đến cửa quan. Cha Loan được trả tự do. Trước lúc rời bến, ông buộc một dải lụa đỏ lên mũi thuyền của chị.'],profit:['Tro trên mặt nước','Cuốn sổ cháy thành tro. Sáng hôm sau, chị thấy Loan đi dọc bến hỏi từng chủ thuyền. Túi tiền bỗng nặng hơn cả hòm hàng.']}
+export const endings={
+ justice:['Chỗ trống trên đò','Cha Loan được tha. Con gái ông nhận tội khắc dấu thay ông. Chiều nào đò cũng rời bến muộn một khắc. Ai nhắc, ông lại nhìn lên bờ. “Đợi con Loan đã.”'],
+ profit:['Tro trên mặt nước','Chủ hiệu đốt sổ ngay trước mặt chị. Sáng sau, giữa tiếng xích kéo trên cầu, ông lão nhờ chị nhắn Loan đừng bán con đò. Bên kia bến, người ta đang sơn tên chủ hiệu lên mạn.'],
+ truth:['Mười hai dấu tay','Bảy đọc từng cái tên trên mảnh giấy. Mười hai nhà lần lượt điểm chỉ nhận phần gạo. Thầy ký khai ra kẻ đốt thuyền. Loan ở lại trả nợ bằng những chuyến đò không lấy tiền. Sáng đầu tiên, người xuống đò là cha cô.']
+}
 export function chart(canvas,p,s,f,yaw,wide=false,race){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,k=wide?w/132:w/78
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#7eada7';ctx.fillRect(0,0,w,h)
@@ -66,6 +82,11 @@ export function chart(canvas,p,s,f,yaw,wide=false,race){
    const label=i<5?o.name:i<8?goods[i-5]+' · '+markets[i-5].prices[i-5]:names[i-8]
    ctx.strokeText(label,o.x,o.z+5.53);ctx.fillText(label,o.x,o.z+5.53)
   }
+ }
+ if(waiting(s)&&!race){
+  const {x,z}=survivor
+  dot(x,z,2.55,'#852914');dot(x,z,1.65,'#ffdc54')
+  if(wide){ctx.textAlign='center';ctx.font='bold 3px serif';ctx.fillStyle='#46190c';ctx.fillText('Cứu Bảy',x,z+6)}
  }
  for(const g of f.guards)if(g.hp)dot(g.x,g.z,f.heat?1.35:.85,f.heat?'#e32513':'#5c5660')
  if(race){
@@ -91,43 +112,43 @@ export function renderHUD(s,f,p,t,yaw,camera,point,race){
  get('note').classList.toggle('racing',!!race)
  get('race').hidden=!p.boat
  get('race').textContent=race?'Dừng đua':'Đua thuyền · T'
- get('order').querySelector('small').textContent=race?'ĐƯỜNG ĐUA THU BỒN':'THƯƠNG CẢNG  ·  XVII'
+ get('order').querySelector('small').textContent=race?'ĐƯỜNG ĐUA THU BỒN':waiting(s)?(p.boat?'ÁP SÁT · CỨU NGƯỜI':'XUỐNG THUYỀN Ở CUỐI CẦU'):'THƯƠNG CẢNG  ·  XVII'
  get('cash').textContent=s.cash+' quan'
- get('goal').textContent=race?'Vòng '+(race.index+1)+'/6 · '+Math.ceil(race.left)+'s':f.heat?(f.escape?'Ẩn mình · '+Math.ceil(escapeTime(f)-f.escape)+'s':'Đánh trả hoặc cắt đuôi'):missions[s.stage]
+ get('goal').textContent=race?'Vòng '+(race.index+1)+'/6 · '+Math.ceil(race.left)+'s':f.heat?(f.escape?'Ẩn mình · '+Math.ceil(escapeTime(f)-f.escape)+'s':'Đánh trả hoặc cắt đuôi'):waiting(s)?'Cứu Bảy · '+Math.ceil(s.left)+'s':missions[s.stage]
  get('heat').textContent=f.heat?'✦'.repeat(f.heat):''
  get('energy').style.width=f.stamina+'%';get('health').style.width=f.health+'%'
  get('blood').style.opacity=f.hurt*1.7
  const w=innerWidth,h=innerHeight
- const n=nearby(p,s),o=pins[n],use=get('use')
+ const n=nearby(p,s),o=n===rescueId?survivor:pins[n],use=get('use')
  use.hidden=!o||!!race
  if(o&&use.dataset.last!==n+':'+p.boat){
   use.dataset.last=n+':'+p.boat
-  use.innerHTML=`<kbd>E</kbd>${p.boat?'Cập '+names[n-8]:o.name}`
+  use.innerHTML=`<kbd>E</kbd>${n===rescueId?'Kéo Bảy lên':p.boat?'Cập '+names[n-8]:o.name}`
  }
  get('district').textContent=p.boat?'Thu Bồn':p.z>8?names[docks.findIndex(k=>Math.abs(k-p.x)<3)]:p.x< -31?'Phố Tây':p.x>31?'Ngõ Đông':p.z< -12?'Chợ trong':'Bến buôn'
  chart(get('dial'),p,s,f,yaw,false,race)
  const jobs=targets(s)
- const items=[...pins,...f.guards]
+ const items=[...pins,survivor,...f.guards]
  items.forEach((m,i)=>{
   let label=get('pin'+i)
   if(!label){
    label=document.createElement('div');label.id='pin'+i;label.className='pin'
    get('markers').append(label)
   }
-  const d=dist(m,p),foe=i>=pins.length,job=jobs.includes(i)
-  label.hidden=race?true:foe?(!f.heat||!m.hp||d>13):i===n||m.dock&&!p.boat&&d<5||(!job&&(i<5||d>14||p.boat&&!m.dock))
+  const d=dist(m,p),foe=i>rescueId,job=jobs.includes(i)||i===rescueId&&waiting(s)
+  label.hidden=race||i===rescueId&&!job?true:foe?(!f.heat||!m.hp||d>13):i===n||m.dock&&!p.boat&&d<5||(!job&&(i<5||d>14||p.boat&&!m.dock))
   if(label.hidden)return
   point.set(m.x,foe?2.6:m.dock?1.12:2.64,m.z).project(camera)
   const out=point.z>1||Math.abs(point.x)>.91||Math.abs(point.y)>.85
   if(!job&&out){label.hidden=true;return}
   let x=w*(1+point.x)/2,y=h*(1-point.y)/2
-  if(out){x=Math.sin(Math.atan2(p.x-m.x,p.z-m.z)-yaw)>0?52:w-52;y=h*.5}
+  if(out){x=Math.sin(Math.atan2(p.x-m.x,p.z-m.z)-yaw)>0?52:w-52;y=h*(i===rescueId?.66:.5)}
   label.style.left=clamp(x,53,w-53)+'px';label.style.top=clamp(y,100,h*.72)+'px'
   const title=foe?(m.state==='windup'?(m.timer<.3?'Đỡ ngay':'Sắp đâm'):'Lính · '+m.hp):m.dock?'Thuyền':m.name
   const code=title+(job?Math.ceil(d):'')
   if(label.dataset.last!==code){
    label.dataset.last=code
-   label.className='pin '+(job?'job':foe?'foe':'')
+   label.className='pin '+(i===rescueId?'job rescue':job?'job':foe?'foe':'')
    label.innerHTML=(foe?'':icon(m.icon||'bag'))+`<b>${title}${job?' · '+Math.ceil(d)+'m':''}</b>`
   }
  })
