@@ -1,3 +1,4 @@
+import {quizFor} from './history.js'
 export const relics = [
   {x:0,z:5.66,label:'Nhật',symbol:'sun',color:'#ffd262',spot:'Đầu cầu',note:'Lời tố viết rằng Quốc Chẩn mở cửa nam vào canh ba.'},
   {x:-14,z:-5.74,label:'Liên',symbol:'flower-lotus',color:'#ff9072',spot:'Thủy đình Tây',note:'Sổ tụng kinh ghi Quốc Chẩn ở chùa suốt canh ba.'},
@@ -92,29 +93,40 @@ export function targets(s){
   return s.mask===7?[s.open?end:gate]:relics.filter((r,i)=>!(s.mask&(1<<i)))
 }
 export const near=(s,p)=>targets(s).find(r=>dist(r,p)<(r===gate||r===end||r===exit?2.32:1.83))
-export function fresh(){return {mask:0,open:false,returning:false,done:false,caught:0,time:0,locks:[1,0,0]}}
+export const newSeed=()=>Math.floor(Math.random()*81)
+export function fresh(seed=0){return {mask:0,open:false,returning:false,done:false,caught:0,time:0,locks:[1,0,0],seed,wave:0,defeated:0}}
 export function restore(raw){
   try{
     const s=JSON.parse(raw)
+    // Existing players keep their seals and can continue through an already open door.
+    if(s.seed===undefined&&s.wave===undefined&&s.defeated===undefined){
+      s.seed=0;s.wave=s.open?2:s.mask?1:0;s.defeated=0
+    }
     if(Number.isInteger(s.mask)&&s.mask>=0&&s.mask<=7&&typeof s.open==='boolean'&&(!s.open||s.mask===7)
       &&typeof s.returning==='boolean'&&(!s.returning||s.open)
       &&typeof s.done==='boolean'&&(!s.done||s.returning)&&Number.isInteger(s.caught)&&s.caught>=0&&Number.isFinite(s.time)&&s.time>=0
       &&Array.isArray(s.locks)&&s.locks.length===3&&s.locks.every(n=>[0,1,2].includes(n))
-      &&(!s.open||s.locks.every((n,i)=>n===i)))return s
+      &&Number.isInteger(s.seed)&&s.seed>=0&&s.seed<81
+      &&Number.isSafeInteger(s.defeated)&&s.defeated>=0
+      &&[0,1,2].includes(s.wave)&&(!s.wave||s.mask!==0)&&(s.wave!==2||s.mask===7)
+      &&(!s.open||s.wave===2&&s.locks.every((n,i)=>n===i)))return s
   }catch{}
   return fresh()
 }
-export function take(s,p){
+export function take(s,p,choice){
   const target=near(s,p)
   if(!target||s.done)return
-  if(target===gate)return 'lock'
+  if(target===gate)return s.wave===2?'lock':'ambush'
   if(target===end){s.returning=true;return 'letter'}
   if(target===exit){s.done=true;return 'end'}
   const id=relics.indexOf(target)
+  if(s.mask&&s.wave===0)return 'ambush'
+  if(choice===undefined)return 'quiz'
+  if(choice!==quizFor(s.seed,id).correct)return 'wrong'
   s.mask|=1<<id
   return id
 }
 export function unlock(s){
-  if(s.mask===7 && s.locks.every((v,i)=>i===v))s.open=true
+  if(s.mask===7 && s.wave===2 && s.locks.every((v,i)=>i===v))s.open=true
   return s.open
 }

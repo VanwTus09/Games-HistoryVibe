@@ -5,6 +5,7 @@ import {actor,createRelic} from './actors.js'
 import {relics} from './logic.js'
 import {play} from './play.js'
 import {createOpening} from './opening.js'
+import {sparks} from './blade.js'
 async function boot(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,innerWidth/innerHeight,.055,195)
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false})
@@ -20,7 +21,8 @@ async function boot(){
   const hero=find('Envoy'),watch=find('Watch'),other=watch.clone()
   scene.add(other)
   const heroTick=actor(scene,hero)
-  const extras=[watch.clone(),watch.clone()]
+  const extras=Array.from({length:4},()=>watch.clone())
+  const clash=sparks(scene)
   scene.add(...extras)
   const guardTicks=[watch,other,...extras].map(o=>actor(scene,o,true))
   const barrier=find('Barricade')
@@ -39,19 +41,20 @@ async function boot(){
   let then=performance.now(),timer=0
   const left=find('LeftGate'),right=find('RightGate')
   function loop(now){
-    if(timer&&!opening.running&&['pause','log','confirm','won'].includes(document.body.dataset.mode)&&now-then<100){
+    if(timer&&!opening.running&&['pause','log','confirm','won','quiz'].includes(document.body.dataset.mode)&&now-then<100){
       requestAnimationFrame(loop)
       return
     }
     const elapsed=Math.max(0,Math.min(.16,(now-then)*.001));then=now
     const dt=opening.running?0:Math.min(.08,elapsed)
-    const {player,speed,clock,guards,mask,door,dash,paused,returning}=game.update(dt)
+    const {player,speed,clock,guards,mask,door,dash,paused,returning,fight}=game.update(dt)
     barrier.visible=returning
-    heroTick(player,speed,paused?0:dt,clock,dash)
-    guardTicks.forEach((tick,i)=>tick(guards[i],1.6,paused?0:dt,clock))
+    heroTick(player,speed,paused?0:dt,clock,dash,fight,mask>0)
+    guardTicks.forEach((tick,i)=>tick(guards[i],guards[i].speed,paused?0:dt,clock))
+    clash(fight.effects)
     left.rotation.y=door*1.51;right.rotation.y=-door*1.51
     items.forEach((tick,i)=>tick(clock,mask&(1<<i)))
-    world.tick(clock,camera,returning,dt)
+    world.tick(clock,camera,returning,paused?0:dt,fight,player)
     if(!opening.draw(scene,camera,elapsed))renderer.render(scene,camera)
     if(!timer++){document.querySelector('#loading').remove();document.body.dataset.loaded='yes'}
     requestAnimationFrame(loop)

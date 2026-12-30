@@ -17,7 +17,7 @@ Camera bay từ bến thuyền, vượt tường thành, sau đó đổi cảnh 
 
 Sau khi dựng trò chơi, dùng `npm run film:opening` để ghi lại phim cùng hai ảnh trong `media/3d/`. Bản MP4 không tiếng, 1280 × 720, 24 hình/giây. Trang chơi dựng cảnh trực tiếp bằng WebGL, nên không phải tải video.
 
-## Từ cầu đỏ tới thủy đình Tây
+## Trận đầu trên cầu đỏ
 
 **[Xem video gameplay](media/Gameplay.mp4)** · [Chơi trong trình duyệt](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/) · [Mã quay phim](tools/demo.mjs)
 
@@ -26,10 +26,10 @@ Bản quay dài 13 giây, gồm 312 khung hình 1280 × 720 ở 24 hình/giây. 
 | Thời gian gần đúng | Hành động | Góc máy |
 | --- | --- | --- |
 | 0–1 giây | Đứng ở đầu cầu | Giữ chính điện giữa khung hình |
-| 1–4,25 giây | Chạy qua hồ sen, bước chậm, lấy ấn Nhật | Camera đi lên theo độ cong của cầu |
-| 4,25–7,83 giây | Qua chân cầu rồi lướt sang Tây | Xoay trái bằng Q trước khi chạy ngang sân |
-| 7,83–10,96 giây | Lên bậc thủy đình, lấy ấn Liên | Xoay phải bằng R để nhìn thẳng vào bàn |
-| 10,96–13 giây | Dừng lại, nhìn về phía sân | Xoay phải và giữ khung cuối |
+| 1–3,46 giây | Chạy qua hồ sen, bước chậm ở cuối cầu | Camera đi lên theo độ cong của cầu |
+| 3,46–5,63 giây | Đọc câu hỏi về Thăng Long và chọn đáp án | Tạm dừng nhiệm vụ khi bảng câu hỏi mở |
+| 5,63–10,33 giây | Nhận ấn Nhật, rút kiếm và đánh trả phục binh | Nâng máy qua vai phải |
+| 10,33–13 giây | Tiến vào sân, chạy về phía Tây | Xoay trái bằng Q |
 
 ![Từ trên cầu nhìn về phía sân chùa](media/3d/02-pond.jpg)
 
@@ -43,7 +43,7 @@ npm run build
 npm run film
 ```
 
-Lệnh ghi đè `media/Gameplay.mp4`. Nếu có bản dựng riêng, lưu ra tên khác trước khi quay. Kịch bản mở tệp HTML trong hồ sơ Chrome ngoại tuyến, gửi phím, điều khiển nhịp khung hình rồi chuyển từng ảnh qua ống dẫn cho FFmpeg. Hàm đọc trạng thái ở chế độ `#test` xác nhận nhân vật đã lấy đúng hai ấn. Nếu đổi tốc độ chạy, góc quay hoặc bố cục sân, cập nhật số khung trong [demo.mjs](tools/demo.mjs).
+Lệnh ghi đè `media/Gameplay.mp4`. Nếu có bản dựng riêng, lưu ra tên khác trước khi quay. Kịch bản mở tệp HTML trong hồ sơ Chrome ngoại tuyến, gửi phím, điều khiển nhịp khung hình rồi chuyển từng ảnh qua ống dẫn cho FFmpeg. Hàm đọc trạng thái ở chế độ `#test` xác nhận nhân vật đã nhận ấn Nhật và vượt trận đầu. Nếu đổi tốc độ chạy, góc quay hoặc bố cục sân, cập nhật số khung trong [demo.mjs](tools/demo.mjs).
 
 Để kiểm tra thông số tệp sau khi quay, dùng lệnh sau.
 

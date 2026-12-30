@@ -1,5 +1,8 @@
 import * as T from 'three'
-import {relics,gate,end,exit,bridges,deadline,obstacles,clamp,dist,move,height,patrol,targets,near,take,unlock,visible,fresh,restore} from './logic.js'
+import {relics,gate,end,exit,bridges,deadline,obstacles,clamp,dist,move,height,targets,near,take,unlock,fresh,restore,newSeed} from './logic.js'
+import {quizFor} from './history.js'
+import {encounter,slash,setGuard,advance,ambush} from './combat.js'
+import {combatHUD,quizMarkup} from './hud.js'
 import {mechanism} from './mechanism.js'
 const icon=k=>ASSETS.icons[k]
 const key='su-viet.tuphuc.2'
@@ -21,17 +24,19 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
   <div id="markers"></div>
   <div class="alert" hidden>${icon('eye')} Lính gác đang nhìn <div><i></i></div></div>
   <div id="message" role="status"></div>
-  <div class="help"><span><kbd>W A S D</kbd> Di chuyển</span><span><kbd>Chuột</kbd> Kéo để nhìn</span><span><kbd>Shift</kbd> Chạy</span><span><kbd>Space</kbd> Lướt</span><span><kbd>E</kbd> Tương tác</span></div>
-  <div class="touch"><div id="stick"><b></b></div>${button('person-simple-run','Lướt','dodge')}</div>
+  <div class="help"><span><kbd>W A S D</kbd> Di chuyển</span><span><kbd>Rê chuột</kbd> Nhìn quanh</span><span><kbd>Shift</kbd> Chạy</span><span><kbd>Space</kbd> Lướt</span><span><kbd>E</kbd> Tương tác</span></div>
+  <div class="touch"><div id="stick"><b></b></div>${button('person-simple-run','Lướt','dodge')}${button('sword','Chém','attack')}${button('shield-chevron','Đỡ đòn','guard')}</div>
   <div id="stamina"></div>
   <button id="interact" data-act="use"></button>
   <div id="challenge" hidden></div>
   <div id="panel" hidden></div>`
   const el=id=>root.querySelector(id)
   const machine=mechanism(scene)
-  const player={x:0,z:20.5,yaw:0},guards=[0,1,2,3].map(i=>patrol(i,0))
-  let s=fresh()
-  try{s=restore(localStorage.getItem(key))}catch{}
+  const player={x:0,z:20.5,yaw:0},battle=combatHUD(root,camera)
+  let s=fresh(newSeed()),fight=encounter(),quiz=null
+  let hover=null,blockFinger=null
+  const misses=new Set()
+  try{const raw=localStorage.getItem(key);if(raw)s=restore(raw)}catch{}
   let yaw=0,pitch=.136,range=4.44,distance=4,viewHeight=0,mode='play',clock=0
   let speed=0,warn=0,dash=0,cool=0,dx=0,dz=0,door=+s.open,hit=0,active=0,lockT=0,timer=0
   let touched=false,started=false,markerList=[],fullHint=0,userVolume=true,remaining=deadline
@@ -63,10 +68,12 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
   const stick={x:0,z:0,id:null},drag={id:null,x:0,y:0}
   function release(){
     keys.clear()
+    setGuard(fight,false);hover=null;blockFinger=null
     stick.x=stick.z=0;stick.id=drag.id=null
     el('#stick b').style.transform=''
   }
   function respawn(initial=false){
+    fight=encounter(clock)
     player.x=0
     player.z=s.open?-7.3:(s.mask?6.87:20.5)
     if(s.returning)player.z=-10.81
@@ -80,8 +87,8 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
   respawn(!s.mask)
   function mission(){
     const count=relics.filter((_,i)=>s.mask&(1<<i)).length
-    const goal=s.done?'Tự do khám phá':s.returning?'Thoát qua cổng Nam':s.open?'Đến gặp Quốc Chẩn':count===3?'Mở khóa chính điện':'Tìm ba ấn đồng'
-    get('objective').innerHTML=goal+(count<3?' <small>'+count+'/3</small>':'')
+    const goal=s.done?'Tự do khám phá':fight.wave===2?'Hạ đội trưởng và hộ vệ':fight.wave?'Đẩy lui phục binh':s.returning?'Thoát qua cổng Nam':s.open?'Đến gặp Quốc Chẩn':count===3?(s.wave===2?'Mở khóa chính điện':'Đến trước chính điện'):'Tìm ba ấn đồng'
+    get('objective').innerHTML=goal+(count<3&&!fight.wave?' <small>'+count+'/3</small>':'')
     get('seals').innerHTML=relics.map((r,i)=>ico(r,s.mask&(1<<i)?'owned':'')).join('')
     if(s.returning&&!s.done)get('seals').innerHTML='<b id="remaining"></b>'
     markerList=(s.returning?[exit,...bridges]:targets(s)).map(r=>{
@@ -97,6 +104,7 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
   mission()
   function modal(page){
     release()
+    if(page!=='play'&&document.pointerLockElement===canvas)document.exitPointerLock()
     mode=page;document.body.dataset.mode=page
     const panel=get('panel')
     panel.hidden=page==='play'||page==='lock'
@@ -108,14 +116,15 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
     let content=''
     if(page==='pause')content=`<small>Đại Việt · Năm 1328</small><h1>Đêm Tư Phúc</h1>
       <p>Bạn là sứ giả của hoàng hậu. Tìm ba ấn đồng, lẻn qua lính tuần và đưa chứng cứ đến cho Quốc Chẩn. Khi nhận thư, hãy vượt một trong hai cầu đá để ra cổng Nam trong 45 giây.</p>
-      <p class="note">Đi theo dấu vàng. Tránh quầng sáng trước lính gác hoặc lướt qua thật nhanh. Khi bị bắt, bạn giữ được các ấn đã lấy.</p>
-      <p class="note">${touched?'Cần trái để đi, vuốt bên phải để nhìn, chạm nút chạy để lướt.':'WASD để đi, giữ Shift để chạy, Space để lướt. Kéo chuột hoặc Q và R để xoay, cuộn để đổi khoảng cách. F toàn màn hình, C đặt lại góc nhìn, E tương tác.'}</p>
+      <p class="note">Trả lời câu hỏi ở mỗi ấn. Nhận kiếm sau ấn đầu. Đỡ ngay lúc vòng đỏ sắp khép để phản đòn, hoặc chém ba nhát liên tiếp. Thanh đỏ là sinh lực, thanh vàng là thể lực. Chạy xa để cắt đuôi lính tuần.</p>
+      <p class="note">${touched?'Cần trái để đi, vuốt để nhìn. Chạm kiếm để chém, giữ khiên để đỡ, chạm nút chạy để lướt.':'WASD để đi, Shift chạy, Space lướt. Rê chuột để nhìn, L khóa hoặc thả chuột, C đặt lại góc nhìn. Chuột trái hoặc J chém, giữ chuột phải hoặc K để đỡ. E tương tác, F toàn màn hình.'}</p>
       <div class="row">${back}${action('Hồ sơ','log')}${action('Đồ họa · '+(low?'Nhẹ':'Cao'),'quality')}${document.fullscreenEnabled?action('Toàn màn hình','full'):''}${action('Chơi lại','confirm')}</div>`
     if(page==='log')content=`<small>Chùa Tư Phúc · ${format(s.time)}</small><h1>Mật lệnh</h1><p>Tìm ba ấn theo dấu trên màn hình, dùng chúng mở cửa chính điện và gặp Trần Quốc Chẩn. Mật mã đọc từ trái sang phải theo thứ tự dưới đây.</p>
       ${relics.map((r,i)=>`<div class="record">${ico(r,'owned')}<div><b>${r.label} · ${r.spot}</b><p>${s.mask&(1<<i)?r.note:'Chưa lấy được ấn.'}</p></div></div>`).join('')}
       <p class="note">Đây là tình huống giả định lấy cảm hứng từ vụ án năm 1328. Sứ giả, cảnh chùa, ấn và vật chứng được sáng tác cho game.</p>
       <div class="row">${back}${action('Cách chơi','pause')}</div>`
     if(page==='confirm')content=`<h1>Chơi lại từ đầu?</h1><p>Bạn sẽ mất tiến độ của nhiệm vụ này.</p><div class="row">${back}${action('Chơi lại','reset')}</div>`
+    if(page==='quiz')content=quizMarkup(quiz,relics[quiz.id],misses)
     if(page==='won')content=`<small>Nhiệm vụ hoàn thành · Kết cục giả định</small><h1>Kịp trước canh tàn</h1><p>Bạn vượt qua cổng Nam, mang theo lá thư xin đối chất của Quốc Chẩn. Triều đình sẽ nhận được lời kêu oan trước buổi chầu.</p><p class="summary">3 ấn đồng　·　${format(s.time)}　·　Bị bắt ${s.caught} lần</p>${history}<div class="row">${action('Chơi lại','reset','red')}${action('Tự do khám phá','roam')}</div>`
     if(page==='pause'||page==='won'){
       content+=`<div class="row">${action('Xem lại mở đầu','film')}</div>`
@@ -124,15 +133,33 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
     if(other&&(page==='pause'||page==='won')){
       content+=`<a class="edition" href="${other.href}">Chơi bản 2D · Án oan năm 1328</a>`
     }
+    if(page==='won')content+='<p class="note">Đã đẩy lui '+s.defeated+' đối thủ.</p>'
     panel.innerHTML='<article>'+content+'</article>'
     panel.scrollTop=0
-    el('#panel button')?.focus({preventScroll:true})
+    el(page==='quiz'?'.choices button:not(:disabled)':'#panel button')?.focus({preventScroll:true})
   }
   const challenge=get('challenge')
   function lockUI(){
     challenge.innerHTML=`<div><h2>Ấn khóa tam môn</h2><p>Xoay ba mặt ấn theo mẫu</p><div class="code">${relics.map(r=>ico(r,'owned')).join('')}</div></div>
       <div class="lockKeys"><div>${button('caret-left','Ấn bên trái','prev')}<button class="textbtn" data-act="rotate">Xoay ấn ${active+1}</button>${button('caret-right','Ấn bên phải','next')}</div><button class="textbtn red" data-act="use">Mở cửa</button>
       <small>${touched?'Chạm mũi tên để đổi ấn':'A / D chọn ấn　 ·　 Space xoay　 ·　 E mở cửa'}</small></div>${button('x','Trở lại sân','resume')}`
+  }
+  function answer(choice){
+    if(mode!=='quiz'||!quiz||misses.has(choice))return
+    const result=take(s,player,choice)
+    if(result==='wrong'){
+      misses.add(choice);tap(.8,97);modal('quiz')
+      return
+    }
+    if(result!==quiz.id)return
+    const note=quiz.note
+    quiz=null;modal('play');tap(1.2,460)
+    fight.health=Math.min(fight.health+30,100)
+    fight.quiet=2
+    message('Đúng · Đã nhận ấn '+relics[result].label,note,5)
+    ambush(fight,player,s)
+    save();mission()
+    if(s.mask===7)fullHint=5
   }
   function use(){
     if(mode==='lock'){
@@ -143,7 +170,13 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
       return
     }
     if(mode!=='play'||hit>0)return
+    if(fight.wave){battle.cue('Đẩy lui phục binh trước',1.3);return}
     const result=take(s,player)
+    if(result==='quiz'){
+      quiz=quizFor(s.seed,relics.indexOf(near(s,player)))
+      misses.clear();timer=0;modal('quiz');return
+    }
+    if(result==='ambush'){ambush(fight,player,s);mission();return}
     if(result===undefined){
       if(dist(gate,player)<2.45&&!s.open)message('Cửa còn niêm phong','Tìm đủ ba ấn đồng trước khi trở lại.')
       else if(s.done)modal('won')
@@ -162,25 +195,35 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
       return
     }
     if(result==='end'){modal('won');return}
-    message('Đã lấy ấn '+relics[result].label,relics[result].note,4)
-    if(s.mask===7)fullHint=5
+  }
+  function attack(){
+    if(mode!=='play'||hit>0||dash)return
+    if(slash(fight,player,s))started=true
+  }
+  function block(on){
+    if(on&&(!s.mask||mode!=='play'||hit>0||dash))return
+    setGuard(fight,on)
   }
   function dodge(){
     if(cool||mode!=='play'||hit>0)return
+    block(false)
     const v=direction()
     const a=v.len?Math.atan2(-v.x,-v.z):player.yaw
     dx=-Math.sin(a);dz=-Math.cos(a);dash=.31;cool=2.4
     tap(.8,90,.27)
   }
   function action(act){
+    if(/^answer[012]$/.test(act))return answer(Number(act.at(-1)))
     switch(act){
+      case 'attack':attack();break
+      case 'guard':break
       case 'film':replay();break
       case 'prev':case 'next':
         active=(active+(act==='next'?1:2))%3;lockUI();break
       case 'rotate':
         s.locks[active]=(s.locks[active]+1)%3;timer=0;save();tap(1.4,123);break
       case 'quality':low=!low;quality(low);modal('pause');break
-      case 'reset':s=fresh();respawn(true);save();mission();modal('play');timer=0;break
+      case 'reset':s=fresh(newSeed());respawn(true);save();mission();modal('play');timer=0;break
       case 'roam':case 'resume':timer=0;modal('play');break
       case 'use':use();break
       case 'dodge':dodge();break
@@ -199,25 +242,33 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
   root.addEventListener('pointerdown',e=>{
     if(e.pointerType!=='touch'||mode!=='play')return
     const cmd=e.target.closest('button')?.dataset.act
-    if(cmd!=='dodge'&&cmd!=='use')return
+    if(!['dodge','use','attack','guard'].includes(cmd))return
     lastTouch=performance.now()
     e.preventDefault()
-    audioOn();action(cmd)
+    audioOn()
+    if(cmd==='guard'){
+      e.target.closest('button').setPointerCapture(e.pointerId)
+      blockFinger=e.pointerId;block(true)
+    }else action(cmd)
   })
   root.addEventListener('click',e=>{
     const cmd=e.target.closest('button')?.dataset.act
-    if((cmd==='dodge'||cmd==='use')&&e.detail&&performance.now()-lastTouch<600)return
+    if(['dodge','use','attack','guard'].includes(cmd)&&e.detail&&performance.now()-lastTouch<600)return
     if(cmd){audioOn();action(cmd)}
   })
   addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return
-    if(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
+    if((mode==='play'||mode==='lock'||mode==='log')&&['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
     if(e.repeat)return
     audioOn()
     const k=e.code
     if(k==='KeyM')return action('sound')
     if(k==='KeyF')return action('full')
     if(k==='Escape'&&mode!=='won')return action(mode==='play'?'pause':'resume')
+    if(mode==='quiz'){
+      if(/^(Digit|Numpad)[123]$/.test(k)){e.preventDefault();answer(Number(k.at(-1))-1)}
+      return
+    }
     if(k==='Tab'&&(mode==='play'||mode==='log'))return action(mode==='log'?'resume':'log')
     if(mode==='lock'){
       const cmd={KeyA:'prev',KeyD:'next',ArrowLeft:'prev',ArrowRight:'next',Space:'rotate',ArrowUp:'rotate',KeyE:'use',Enter:'use'}[k]
@@ -227,10 +278,21 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
     if(mode!=='play')return
     keys.add(k)
     if(k==='KeyE')use()
+    if(k==='KeyJ')attack()
+    if(k==='KeyK')block(true)
+    if(k==='KeyL'){
+      if(document.pointerLockElement===canvas)document.exitPointerLock()
+      else if(canvas.requestPointerLock){
+        try{canvas.requestPointerLock()?.catch(()=>message('Vẫn có thể rê chuột để nhìn quanh'))}catch{}
+      }
+    }
     if(k==='Space')dodge()
     if(k==='KeyC'){yaw=player.yaw;pitch=.28;range=4.44}
   })
-  addEventListener('keyup',e=>keys.delete(e.code))
+  addEventListener('keyup',e=>{
+    keys.delete(e.code)
+    if(e.code==='KeyK')block(false)
+  })
   addEventListener('blur',()=>{release();if(started&&mode==='play')modal('pause')})
   document.addEventListener('visibilitychange',()=>{if(document.hidden){bg.pause();save()}})
   function touch(){
@@ -238,12 +300,33 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
   }
   if(matchMedia('(pointer:coarse)').matches)touch()
   canvas.addEventListener('pointerdown',e=>{
+    if(mode!=='play'||document.body.dataset.intro)return
+    audioOn()
+    if(e.pointerType==='mouse'){
+      if(e.button===0)attack()
+      if(e.button===2)block(true)
+      return
+    }
     if(e.pointerType==='touch')touch()
-    if(mode!=='play')return
-    audioOn();canvas.setPointerCapture(e.pointerId)
+    canvas.setPointerCapture(e.pointerId)
     drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY
   })
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
+  canvas.addEventListener('pointerleave',()=>{hover=null})
+  document.addEventListener('pointerlockchange',()=>{hover=null;block(false)})
+  // Free look follows motion over the canvas. Ignore overlay controls and re-entry jumps.
+  canvas.addEventListener('mousemove',e=>{
+    if(e.sourceCapabilities?.firesTouchEvents)return
+    if(mode!=='play'||document.body.dataset.intro||e.altKey){hover=null;return}
+    const locked=document.pointerLockElement===canvas
+    if(locked||hover){
+      const mx=locked?e.movementX:e.clientX-hover.x
+      const my=locked?e.movementY:e.clientY-hover.y
+      yaw-=mx*.0058
+      pitch=clamp(pitch+my*.0037,-.15,.795)
+    }
+    hover={x:e.clientX,y:e.clientY}
+  })
   canvas.addEventListener('wheel',e=>{if(mode==='play')range=clamp(range+e.deltaY*.004,2.34,6.75)})
   const joystick=get('stick')
   function steer(e){
@@ -264,10 +347,12 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
     }
   })
   function up(e){
+    if(e.pointerId===blockFinger){block(false);blockFinger=null}
     if(e.pointerId===drag.id)drag.id=null
     if(e.pointerId===stick.id){stick.id=null;stick.x=stick.z=0;el('#stick b').style.transform=''}
   }
   addEventListener('pointerup',up)
+  addEventListener('mouseup',e=>{if(e.button===2)block(false)})
   addEventListener('pointercancel',up)
   function down(a,b){return Number(keys.has(a)||keys.has(b))}
   function direction(){
@@ -288,11 +373,19 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
   const targetPos=new T.Vector3()
   const lockDir=new T.Quaternion()
   const proj=new T.Vector3()
+  let combatView=0
   function frame(dt){
     yaw=angle(yaw)
-    const a=Math.sin(yaw),b=Math.cos(yaw)
+    // Lift the camera over the hat and look past the right shoulder in close combat.
+    // Trace the offset ray too, so walls still pull the camera forward.
+    const nearFight=fight.wave&&fight.guards.slice(4).some(g=>g.state!=='off'&&dist(player,g)<5)
+    const desired=nearFight?1:(fight.heat ? .5 : 0)
+    combatView+=(desired-combatView)*(1-Math.exp(-dt*5))
+    const offset=.24*combatView*Math.min(camera.aspect,1)
+    const tilt=Math.min(.83,pitch+.265*combatView)
+    const a=Math.sin(yaw+offset),b=Math.cos(yaw+offset)
     viewHeight+=(height(player.x,player.z)-viewHeight)*(1-Math.exp(-16*dt))
-    let want=range*Math.cos(pitch)
+    let want=range*Math.cos(tilt)
     for(const [x,z,r] of obstacles){
       const vx=x-player.x,vz=z-player.z,d=vx*a+vz*b
       const width=r>1?r*.53:Math.min(r*.72,.39)
@@ -300,7 +393,7 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
     }
     // Keep the camera on the player's side of walls and large columns.
     for(let d=.15;d<want;d+=.095){
-      const x=player.x+a*d,z=player.z+b*d,y=viewHeight+1.72+Math.tan(pitch)*d
+      const x=player.x+a*d,z=player.z+b*d,y=viewHeight+1.72+Math.tan(tilt)*d
       if(Math.abs(x)>20.1||z>25.46||z< -16.16||
         (z< -10.08&&(!s.open||Math.abs(x)>1.24)&&player.z>=-10.08)||
         (z< -8.51&&Math.abs(Math.abs(x)-1.93)<.37&&z> -9.29)||
@@ -312,8 +405,8 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
     }
     distance=Math.min(want,distance+dt*8)
     const shoulder=clamp((-9.1-player.z)*.36,0,.88)*Math.max(0,b)
-    camera.position.set(player.x+distance*a+shoulder,viewHeight+1.7+Math.tan(pitch)*distance,player.z+distance*b)
-    camera.rotation.order='YXZ';camera.rotation.set(-pitch-.009,yaw,0)
+    camera.position.set(player.x+distance*a+shoulder,viewHeight+1.7+Math.tan(tilt)*distance,player.z+distance*b)
+    camera.rotation.order='YXZ';camera.rotation.set(-tilt-.009,yaw+offset*.44,0)
     if(distance<2.02)camera.rotation.x-=.14*(2.02-distance)
     lockT+=((mode==='lock'?1:0)-lockT)*(1-Math.exp(-dt*8))
     if(lockT>.002){
@@ -327,7 +420,7 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
   let lastAction
   const interact=get('interact')
   function hud(dt){
-    const target=near(s,player)
+    const target=fight.wave?undefined:near(s,player)
     if(target!==lastAction){
       lastAction=target
       if(target)interact.innerHTML='<kbd>E</kbd>'+(target===gate?'Mở khóa':target===end?'Trao chứng cứ':target===exit?'Rời chùa':'Lấy ấn '+target.label)
@@ -335,7 +428,7 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
     interact.hidden=!target||s.done||mode!=='play'||hit>0
     const w=innerWidth,h=innerHeight
     for(const {r,obj} of markerList){
-      obj.hidden=s.done||mode!=='play'||target===r||(bridges.includes(r)&&player.z>8)
+      obj.hidden=!!fight.wave||s.done||mode!=='play'||target===r||(bridges.includes(r)&&player.z>8)
       if(obj.hidden)continue
       const d=dist(player,r)
       proj.set(r.x,height(r.x,r.z)+(r===gate?2.95:2.44),r.z).project(camera)
@@ -357,9 +450,38 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
     get('stamina').style.transform='scaleX('+(1-cool/2.4)+')'
     get('stamina').hidden=cool===0
     timer=Math.max(0,timer-dt)
-    get('message').hidden=timer<=0||!interact.hidden
+    get('message').hidden=timer<=0||!interact.hidden||!['play','lock'].includes(mode)
     if(s.returning&&!s.done)get('remaining').textContent=format(Math.ceil(remaining))+' · '+(player.z<8?'Qua cầu đá':'Tới cổng Nam')
     root.classList.toggle('caught',hit>0)
+    battle.update(s,fight,player,mode==='play'?dt:0,mode)
+  }
+  function combatEvents(){
+    for(const event of fight.events){
+      switch(event){
+        case 'ambush':
+          mission();pitch=Math.max(.22,pitch)
+          battle.cue('Phục binh!  ·  Đã nhận kiếm',3.3)
+          message('Kiếm hộ thân',touched?'Chạm kiếm để chém. Giữ khiên để đỡ.':'Chuột trái hoặc J để chém. Giữ chuột phải hoặc K để đỡ.',5)
+          tap(3,83,.62);break
+        case 'captain':
+          mission();battle.cue('Đội trưởng đã chặn đường!',2.8)
+          message('Phá vòng vây','Đỡ ngay trước khi giáo chạm để phản đòn. Nhát chém thứ ba phá thế thủ.',4.4)
+          tap(3,75,.8);break
+        case 'spotted':battle.cue('Lính tuần phát hiện!',1.6);tap(1.4,258,.46);break
+        case 'slash':tap(.6,310,.17);break
+        case 'block':tap(1.6,941,.24);battle.cue('Đã đỡ',.52);break
+        case 'parry':tap(1.8,1290,.36);battle.cue('Phản đòn!',.93);break
+        case 'strike':tap(1.1,486,.12);tap(1.5,112,.2);break
+        case 'hurt':tap(2,116,.38);break
+        case 'down':save();break
+        case 'clear':
+          mission();save();tap(1,550,.6)
+          battle.cue('Đã phá vòng vây',1.8)
+          message(s.wave===1?'Tìm hai ấn còn lại':'Đường vào điện đã thông',s.wave===1?'Tránh lính tuần hoặc đánh trả. Nhặt ấn để hồi sức.':'Tiến lên bậc thềm và mở khóa chính điện.',4)
+          break
+      }
+    }
+    fight.events.length=0
   }
   function update(dt){
     const paused=mode!=='play'
@@ -367,44 +489,44 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
       clock+=dt
       if(started&&!s.done)s.time+=dt
       fullHint=Math.max(0,fullHint-dt)
-      for(let i=0;i<guards.length;i++)guards[i]=patrol(i,clock)
       door=Math.min(+s.open,door+dt*1.17)
       yaw+=dt*1.88*(down('KeyQ')-down('KeyR'))
       const v=direction()
       if(hit){
         hit=Math.max(0,hit-dt)
         speed=0
-        if(!hit)respawn()
+        if(!hit){respawn();mission()}
       }else{
         speed=down('ShiftLeft','ShiftRight')?5.9:stick.id!==null?4.9:3.75
-        speed*=v.len
+        speed*=v.len*(fight.guarding?.43:fight.swing?.6:1)
         dash=Math.max(0,dash-dt);cool=Math.max(0,cool-dt)
         if(speed>.06||dash>0){
           if(!started){started=true;pitch=Math.max(.224,pitch)}
           const x=dash?dx*11.8:v.x*speed,z=dash?dz*11.8:v.z*speed
           const target=Math.atan2(-x,-z)
-          player.yaw=angle(player.yaw+angle(target-player.yaw)*(1-Math.exp(-dt*19)))
+          if(!fight.swing)player.yaw=angle(player.yaw+angle(target-player.yaw)*(1-Math.exp(-dt*19)))
           move(player,x*dt,z*dt,s.open&&door>.7,s.returning&&!s.done)
           stepSound-=dt
           if(stepSound<=0){tap(.34,player.z<18&&player.z>8?198:119,.095);stepSound=speed>4.5?.23:.32}
         }
-        const seen=!s.done&&started&&guards.some(g=>visible(g,player))
-        warn=clamp(warn+dt*(seen&&!dash ? .69 : -.85),0,1)
+        advance(fight,s,player,clock,dt,started,!!dash)
+        combatEvents()
+        warn=fight.alert
         if(s.returning&&started&&!s.done)remaining=Math.max(0,remaining-dt)
-        if(warn>=1||!remaining){
-          hit=1.05;if(warn>=1)s.caught++;tap(1.8,101,.7);save()
-          message(remaining?'Bị phát hiện':'Trễ giờ đưa thư',s.returning?'Thử lại chặng đưa thư từ chính điện.':'Đã lui về điểm an toàn. Các ấn đã lấy vẫn được giữ.',3.3)
+        if((warn>=1&&!s.mask)||!fight.health||!remaining){
+          hit=1.05;if(remaining)s.caught++;tap(1.8,101,.7);save()
+          message(!remaining?'Trễ giờ đưa thư':!fight.health?'Bạn đã kiệt sức':'Bị phát hiện',s.returning?'Thử lại chặng đưa thư từ chính điện.':'Đã lui về điểm an toàn. Các ấn đã lấy vẫn được giữ.',3.3)
         }
       }
     }
     frame(dt)
     machine(s,mode==='lock',active,dt,door)
     hud(dt)
-    return {player,speed,clock,guards,mask:s.mask,door,dash:Math.sin(dash*Math.PI/.31),paused,returning:s.returning&&!s.done}
+    return {player,speed,clock,guards:fight.guards,fight,mask:s.mask,door,dash:Math.sin(dash*Math.PI/.31),paused,returning:s.returning&&!s.done}
   }
   if(s.done)modal('won')
   else modal('play')
   // Expose read-only snapshots solely for local reproducible browser checks.
-  if(location.hash==='#test')window.observe=()=>({player:{...player},yaw,pitch,s:structuredClone(s),mode,warn,clock,distance,hit,door})
+  if(location.hash==='#test')window.observe=()=>({player:{...player},yaw,pitch,s:structuredClone(s),mode,warn,clock,distance,hit,door,fight:structuredClone(fight)})
   return {update,audioOn,hasProgress:()=>!!(s.mask||s.time||s.caught)}
 }

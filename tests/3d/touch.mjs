@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core'
+import {quizFor} from '../../src/3d/history.js'
 import {pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
@@ -43,7 +44,27 @@ try {
  await page.locator('[data-act=quality]').tap()
  await page.locator('[data-act=resume]').tap()
  assert.equal((await snapshot()).mode,'play')
+ await page.reload()
+ await page.waitForFunction(()=>window.observe)
+ await event('touchStart',[{...forward,y:b.y+b.height/2}])
+ await event('touchMove',[forward])
+ await page.waitForFunction(()=>observe().player.z<6.9)
+ await event('touchEnd',[])
+ await page.locator('#interact').tap()
+ const q=await snapshot()
+ assert.equal(q.mode,'quiz')
+ await shot('touch-quiz')
+ await page.locator('[data-act=answer'+quizFor(q.s.seed,0).correct+']').tap()
+ assert.equal((await snapshot()).s.mask,1)
+ await page.waitForFunction(()=>observe().fight.guards[4].state==='chase')
+ await shot('touch-duel')
+ const shield=await page.locator('[data-act=guard]').boundingBox()
+ await event('touchStart',[{x:shield.x+shield.width/2,y:shield.y+shield.height/2}])
+ assert.equal((await snapshot()).fight.guarding,true)
+ await event('touchEnd',[])
+ await page.locator('[data-act=attack]').tap()
+ assert.ok((await snapshot()).fight.combo>0)
  assert.deepEqual(errors,[])
- writeFileSync('media/3d/touch.json',JSON.stringify({version:browser.version(),offline:true,sha256:createHash('sha256').update(readFileSync('play/Su-Viet-3D.html')).digest('hex'),tested:['joystick','simultaneous move and dash','rotate','dash','pause','quality'],emulated:true},null,2))
+ writeFileSync('media/3d/touch.json',JSON.stringify({version:browser.version(),offline:true,sha256:createHash('sha256').update(readFileSync('play/Su-Viet-3D.html')).digest('hex'),tested:['joystick','simultaneous move and dash','rotate','dash','pause','quality','quiz','guard','attack'],emulated:true},null,2))
  console.log('PASS Chrome emulated touch',browser.version())
 }finally{await browser.close()}

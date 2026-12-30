@@ -1,3 +1,4 @@
+import {quizFor} from '../../src/3d/history.js'
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import {readFileSync,writeFileSync} from 'node:fs'
@@ -73,6 +74,9 @@ try{
   await p.waitForFunction(()=>observe().player.z<6.9)
   await p.keyboard.up('w')
   await p.keyboard.press('e')
+  const question=await read()
+  assert.equal(question.mode,'quiz')
+  await p.keyboard.press(String(quizFor(question.s.seed,0).correct+1))
   await p.keyboard.press('Escape')
   const checkpoint=(await read()).s
   assert.equal(checkpoint.mask,1)

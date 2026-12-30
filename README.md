@@ -2,7 +2,7 @@
 
 **[Chơi 3D trên trình duyệt](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)** · [Xem mở đầu](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/?intro=1) · [Chơi truyện 2D](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/an-oan/) · [Chạy trên máy](#chạy-trên-máy) · [Ghi chú phát triển](NOTES.md) · [Hậu trường video](FILMS.md)
 
-Trời sắp tối ở chùa Tư Phúc. Ba ấn đồng nằm rải rác hai bên hồ sen. Bạn phải lẻn qua lính tuần, mở cửa chính điện và gặp Trần Quốc Chẩn. Khi bạn trở ra, cây cầu vừa đi qua đã bị chặn.
+Trời sắp tối ở chùa Tư Phúc. Ba ấn đồng nằm rải rác hai bên hồ sen. Bạn phải giải ba câu hỏi lịch sử, vượt vòng vây và mở cửa chính điện để gặp Trần Quốc Chẩn. Khi bạn trở ra, cây cầu vừa đi qua đã bị chặn.
 
 [![Logo Sử Việt hiện trên những mái ngói Thăng Long lúc hoàng hôn](media/3d/su-viet.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/?intro=1)
 
@@ -12,12 +12,21 @@ Lần đầu chơi, camera đưa bạn từ bến sông qua cổng thành Thăng
 
 [![Sứ giả đứng ở đầu cầu đỏ, nhìn về phía chính điện](media/3d/01-bridge.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
 
-Nhấn **W** để qua cầu. Đến gần ấn đồng đầu tiên rồi nhấn **E**. Qua khỏi chân cầu, nhìn sang hai bên để tìm các thủy đình. Giữ khoảng cách với quầng sáng của lính. Nếu bị bắt, bạn vẫn giữ các ấn đã nhặt.
+Nhấn **W** qua cầu, đến gần ấn Nhật rồi nhấn **E**. Chọn đáp án bằng chuột hoặc phím **1, 2, 3**. Trả lời sai sẽ có gợi ý. Khi lấy được ấn đầu tiên, bạn nhận kiếm và gặp phục binh.
+
+[![Đội trưởng và hộ vệ chặn đường trong mưa](media/3d/18-captain.jpg)](media/Gameplay.mp4)
+
+**[Xem 13 giây chơi thử](media/Gameplay.mp4)** · [Câu hỏi lịch sử](media/3d/16-question.jpg) · [Trận đầu](media/3d/17-duel.jpg) · [Nút cảm ứng](media/3d/touch-duel.jpg)
+
+Chém ba nhát liên tiếp để tung đòn mạnh. Khi thấy **Sắp đâm**, hãy chuẩn bị đỡ. Đợi tới **Đỡ ngay!** rồi bấm chuột phải để phản đòn. Thanh đỏ chỉ sinh lực, thanh vàng chỉ thể lực. Lính tuần có thể bị cắt đuôi nếu bạn chạy đủ xa. Kiệt sức sẽ đưa bạn về điểm an toàn, giữ lại các ấn đã nhặt.
 
 | Phím | Tác dụng |
 | --- | --- |
 | WASD hoặc phím mũi tên | Đi theo hướng camera |
-| Kéo chuột, cuộn chuột | Xoay, đổi khoảng cách |
+| Rê chuột, cuộn chuột | Nhìn quanh, đổi khoảng cách |
+| L | Khóa hoặc thả con trỏ để xoay liên tục khi trình duyệt hỗ trợ |
+| Chuột trái / J | Chém |
+| Giữ chuột phải / K | Đỡ hoặc phản đòn nếu bấm sát lúc trúng giáo |
 | Q / R / C | Xoay trái, xoay phải, đặt lại góc nhìn |
 | Shift / Space | Chạy nhanh, lướt |
 | E | Lấy ấn, mở cửa, giao chứng cứ hoặc qua cổng |
@@ -25,7 +34,7 @@ Nhấn **W** để qua cầu. Đến gần ấn đồng đầu tiên rồi nhấ
 | Tab / Esc | Xem hồ sơ, tạm dừng |
 | M / F | Bật tắt âm thanh, toàn màn hình |
 
-Trên điện thoại, xoay ngang màn hình. Dùng cần trái để đi, vuốt vùng trống để xoay camera và chạm nút chạy để lướt. Nếu máy bị giật, vào **Tạm dừng** và đổi **Đồ họa** sang **Nhẹ**.
+Trên điện thoại, xoay ngang màn hình. Dùng cần trái để đi, vuốt vùng trống để xoay camera và chạm nút chạy để lướt. Khi nhận kiếm, chạm thanh kiếm để chém hoặc giữ khiên để đỡ. Nếu máy bị giật, vào **Tạm dừng** và đổi **Đồ họa** sang **Nhẹ**.
 
 ### Đường qua sân chùa
 
@@ -33,7 +42,7 @@ Trên điện thoại, xoay ngang màn hình. Dùng cần trái để đi, vuố
 | --- | --- |
 | Cầu đỏ | Trên đầu mỗi vật chứng có dấu chỉ khoảng cách. |
 | Thủy đình Tây và Đông | Chờ lính quay lưng hoặc lướt qua vùng quan sát. |
-| Chính điện | Xem thứ tự các ấn trong hồ sơ. Đến bên bàn sau khi cửa mở. |
+| Chính điện | Hạ đội trưởng và hộ vệ. Xem thứ tự các ấn trong hồ sơ để mở khóa. |
 | Cổng Nam | Chọn một trong hai cầu đá. Bạn có 45 giây kể từ bước đầu tiên sau khi nhận thư. |
 
 | Thủy đình Tây | Cửa điện | Đường về đêm |

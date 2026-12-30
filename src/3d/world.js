@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {trees} from './logic.js'
+import {ambience} from './ambience.js'
 
 // Seeded decorative geometry. The navigable bounds stay fixed across visits.
 let seed=1328
@@ -292,8 +293,11 @@ export function buildWorld(scene,models,low){
   const gold=color(0xffd49e),silver=color(0x96b8ff),mist=color(0xf6b597),slate=color(0x485880)
   const ridges=scene.children.filter(n=>n.isMesh && n.material.fog===false && n.material.color)
   let twilight=0
-  return {quality, tick(t,cam,returning,dt){
-    twilight+=((returning?1:0)-twilight)*(1-Math.exp(-1.18*dt))
+  const atmosphere=ambience(scene,halo,low)
+  return {quality, tick(t,cam,returning,dt,fight,player){
+    const storm=atmosphere(t,dt,player,fight,returning)
+    twilight+=((returning?1:storm*.77)-twilight)*(1-Math.exp(-1.18*dt))
+    scene.fog.density=.017+.009*storm
     sun.color.copy(gold).lerp(silver,twilight)
     sun.intensity=2.58-1.08*twilight
     hemi.intensity=1.17-.52*twilight

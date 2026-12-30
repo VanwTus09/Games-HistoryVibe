@@ -1,0 +1,84 @@
+body:not([data-mode=play]) canvas{cursor:default}
+body[data-mode=quiz] #panel{background:linear-gradient(105deg,#070e16af,#120c13c9);backdrop-filter:blur(7px)}
+body[data-mode=quiz] article{width:min(565px,100%);padding:clamp(22px,4vw,40px);background:radial-gradient(ellipse at 0 0,#49332b60,transparent 80%),linear-gradient(135deg,#1f2829,#101a1f);border:1px solid #d3ab748c}
+.quizHead,.choices button,#vitals,#pursuit,#pursuit b{display:flex;align-items:center}
+.quizHead{gap:14px}
+.quizHead>span{border:1px solid currentColor;width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.quizHead small{font-size:13px;letter-spacing:.1em}
+.quizHead button{margin-left:auto;width:36px;height:36px;background:none;flex-shrink:0}
+.quiz h1{margin:22px 0;font-size:clamp(22px,2.2vw,29px);line-height:1.38}
+.choices{display:grid;gap:10px}
+.choices button{border-radius:4px;min-height:51px;height:auto;width:100%;text-align:left;padding:10px 15px;justify-content:start;font:600 17px var(--serif);background:#fcf4d808;border-color:#ebca984d}
+.choices kbd{font-size:13px;min-width:27px;text-align:center}
+.choices button:not(:disabled):hover,.choices button:focus-visible{background:#9c311f;outline:1px solid #ffc879}
+.choices button:disabled{color:#f8a698;border-color:#c33d2e9c;text-decoration:line-through;cursor:default}
+.quiz p{font-size:14px;line-height:1.5;min-height:2.8em;color:#f3d6a1;margin:20px 0 6px}
+.quiz a{font-size:13px;color:#d1cbba;text-underline-offset:4px}
+#danger{position:absolute;inset:0;box-shadow:inset 0 0 110px 15px #d02508;pointer-events:none}
+#vitals,#pursuit,#clash{position:absolute;pointer-events:none}
+#vitals{left:var(--pad);bottom:9%;padding:10px 38px 12px 8px;gap:11px;background:linear-gradient(90deg,#0b101ae8,#0a11198c 75%,transparent)}
+#vitals span{display:grid;place-items:center;border:1px solid var(--gold);background:#12161b;border-radius:50%;width:44px;height:44px;color:var(--gold)}
+#vitals span svg{width:24px;height:24px}
+#vitals b{font:600 14px var(--serif)}
+#vitals .meter{margin-top:6px;width:min(12vw,175px);height:7px;background:#141112;outline:1px solid #efdcb34d;transform:skew(-14deg)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ad2419,#ff7552);transform-origin:left}
+.meter.balance i{background:linear-gradient(90deg,#c1872d,#ffdf79)}
+#pursuit{top:84px;right:var(--pad);gap:11px;background:linear-gradient(90deg,transparent,#380d0aad);padding:7px 11px 7px 27px;font:600 14px var(--serif)}
+#pursuit b{gap:3px}
+#pursuit i{color:#eee7d861}
+#pursuit i.hot{color:#ff744a;filter:drop-shadow(0 0 3px #ff3c04)}
+#clash{top:13.5%;width:100%;text-align:center;font:600 clamp(16px,1.8vw,28px) var(--serif);color:var(--cream);text-shadow:0 2px 9px #030305,0 1px 5px #360901;background:linear-gradient(90deg,transparent 27%,#361211b8 48% 52%,transparent 73%);padding:9px}
+.foe{position:absolute;top:0;left:0;white-space:nowrap;font:600 13px var(--sans);text-align:center;background:#14111ad9;min-width:91px;width:max-content;box-shadow:0 0 0 1px #fff4;will-change:transform;pointer-events:none}
+.foe span{padding:3px 9px;display:block}
+.foe i{display:block;height:4px;background:#ef442c;transform-origin:left}
+.foe.windup{background:#7a130be6;color:#ffedbb;box-shadow:0 0 16px #ff481d99}
+.foe.windup i{background:#ffca49}
+@media(min-width:761px) and (min-height:541px){
+ #clash{top:9%}
+}
+#hud.fighting .alert,#hud:has(#clash:not([hidden])) .alert{display:none}
+#hud.armed #message{width:min(61%,620px);bottom:12%}
+#hud.armed .touch button[data-act=attack]{width:74px;height:74px;background:#822619ae;border:1px solid #ffc885;right:4.2%}
+#hud.armed .touch button[data-act=guard]{width:58px;height:58px;right:calc(4.2% + 88px);bottom:8.2%}
+#hud.armed .touch button[data-act=dodge]{width:59px;height:59px;bottom:calc(8% + 87px);right:4.7%}
+#hud.armed .touch button.pressed{background:#19656fac;border-color:#89e4fc;transform:scale(.93)}
+#hud.armed.mobile #interact{right:auto;left:50%;transform:translateX(-50%);bottom:26%}
+#hud.armed.mobile #vitals{left:4%;bottom:calc(9% + 128px)}
+@media(max-width:760px),(max-height:540px){
+ #vitals{gap:7px;padding:6px 21px 7px 6px}
+ #vitals span{width:33px;height:33px}
+ #vitals b{font-size:12px}
+ #vitals .meter{height:5px;width:102px;margin-top:4px}
+ #pursuit{top:69px;right:10px;gap:6px;font-size:12px}
+ #pursuit svg{width:16px}
+ #clash{top:21%;font-size:16px}
+ #hud.armed #message{width:min(74%,480px);bottom:30%;padding:9px 14px}
+ #hud.armed #message strong{font-size:15px}
+ #hud.armed #message span{font-size:12px}
+ .foe{font-size:11px;min-width:78px}
+}
+@media(max-height:540px){
+ #hud.armed.mobile #vitals{bottom:calc(7% + 105px);left:3%}
+ #hud.armed.mobile #vitals b{display:none}
+ #vitals .meter{width:82px}
+ #pursuit{top:51px}
+ #clash{top:9%}
+ #hud.armed #message{bottom:3%;width:48%;padding:5px}
+ #hud.armed.mobile #interact{bottom:10%}
+ body[data-mode=quiz] #panel{padding:8px}
+ body[data-mode=quiz] article{padding:10px 22px;width:min(620px,100%)}
+ .quizHead>span,.quizHead button{width:31px;height:31px}
+ .quiz h1{margin:8px 0;font-size:18px}
+ .choices{gap:5px}
+ .choices button{min-height:39px;padding:5px 10px;font-size:15px}
+ .quiz p{min-height:0;margin:6px 0;font-size:13px}
+}
+@media(max-width:430px){
+ .quizHead small{letter-spacing:.02em;font-size:12px}
+ #hud.armed.mobile #vitals{bottom:calc(9% + 115px)}
+ #hud.armed #message{bottom:32%;width:88%}
+ #clash{top:23%}
+ #hud.armed.mobile #interact{bottom:26%}
+ #vitals .meter{width:93px}
+ #pursuit{top:78px}
+}

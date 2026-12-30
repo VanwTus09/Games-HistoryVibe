@@ -1,12 +1,13 @@
 import * as T from 'three'
 import {shadow,glow,halo} from './world.js'
 import {height} from './logic.js'
+import {weapon,dangerRing} from './blade.js'
 export function actor(scene,root,guard=false){
   const prefix=guard?'Watch':'Envoy'
   const get=part=>root.getObjectByName(prefix+part)
   const arms=['L','R'].map(key=>['Arm','Elbow','Hip','Knee'].map(k=>get(k+key)))
   const scarf=[]
-    if(!guard){
+  if(!guard){
     for(const k of [-1,1]){
       const geom=new T.PlaneGeometry(.112,1.13,2,10)
       const mesh=new T.Mesh(geom,new T.MeshStandardMaterial({color:0xdb1010,emissive:0x540502,side:T.DoubleSide}))
@@ -14,17 +15,29 @@ export function actor(scene,root,guard=false){
       scarf.push([geom,k])
     }
   }
-  let cone
+  const sword=guard?null:weapon(root,arms[1][1])
+  const telegraph=guard?dangerRing(root):null
+  let cone,arc,plume
   if(guard){
+    plume=new T.Mesh(new T.ConeGeometry(.148,.42,8),new T.MeshStandardMaterial({color:0xd22914,emissive:0x571204}))
+    plume.position.set(0,1.99,.054);plume.rotation.x=.32;root.add(plume)
     cone=new T.Mesh(new T.CircleGeometry(5.3,32,Math.PI/2-.61,1.22),
       new T.MeshBasicMaterial({color:0xff9126,map:halo,transparent:true,opacity:.7,depthWrite:false,blending:T.AdditiveBlending}))
     cone.rotation.x=-Math.PI/2;cone.position.y=.052;root.add(cone)
-    const arc=new T.Mesh(new T.RingGeometry(5.23,5.27,36,1,Math.PI/2-.61,1.22),new T.MeshBasicMaterial({color:0xffbc62,transparent:true,opacity:.45,depthWrite:false}))
+    arc=new T.Mesh(new T.RingGeometry(5.23,5.27,36,1,Math.PI/2-.61,1.22),new T.MeshBasicMaterial({color:0xffbc62,transparent:true,opacity:.45,depthWrite:false}))
     arc.rotation.x=-Math.PI/2;arc.position.y=.052;root.add(arc)
   }
   const sh=shadow(scene,1.68)
   let phase=0,weight=0
-  return (p,speed,dt,t,dash=0)=>{
+  return (p,speed,dt,t,dash=0,fight,armed)=>{
+    if(guard){
+      sh.visible=root.visible=p.state!=='off'
+      if(!root.visible)return
+      cone.visible=arc.visible=p.state==='patrol'
+      plume.visible=!!p.leader
+      root.scale.setScalar((p.leader?1.13:1)*(p.state==='down'?Math.min(1,p.timer*3.3):1))
+      telegraph(p)
+    }
     const h=height(p.x,p.z)
     sh.position.set(p.x,h+.055,p.z)
     phase+=dt*(4.36+speed*1.85)
@@ -34,6 +47,13 @@ export function actor(scene,root,guard=false){
     root.rotation.order='YXZ';root.rotation.y=p.yaw
     root.rotation.z=.025*sway
     root.rotation.x=-.03*speed-dash*.22
+    if(guard){
+      if(p.state==='down')root.rotation.x=-Math.min(1.44,(1.1-p.timer)*3.7)
+      else if(p.state==='stagger')root.rotation.x=.26
+      else if(p.state==='windup')root.rotation.x=.12
+      else if(p.state==='recover')root.rotation.x=-.31
+      root.rotation.z+=p.flash*.81
+    }
     const stride=guard ? .47:Math.min(.72,.3+speed*.063)
     arms.forEach(([arm,elbow,hip,knee],j)=>{
       const k=j===0?-1:1,cycle=phase+j*Math.PI
@@ -42,7 +62,26 @@ export function actor(scene,root,guard=false){
       arm.rotation.x=-Math.sin(cycle)*(guard&&j===1 ? .06:.47)*weight
       arm.rotation.z=.095*k
       elbow.rotation.x=guard&&j===1?1.57:.19+.5*weight
+      if(guard&&j===1){
+        // Cock the spear out to the side, then extend it once at impact.
+        if(p.state==='windup'){
+          const aim=T.MathUtils.smoothstep(p.windup-p.timer,0,.23)
+          const thrust=1-T.MathUtils.smoothstep(p.timer,0,.14)
+          arm.rotation.x=-.49*aim+1.62*thrust
+          arm.rotation.z=.095+.77*(aim-thrust)
+          elbow.rotation.x=1.57-.68*aim-1.95*thrust
+        }
+        if(p.state==='recover'){
+          const hold=T.MathUtils.smoothstep(p.timer,.07,(p.leader?.85:1.22)-.27)
+          arm.rotation.x=1.13*hold
+          elbow.rotation.x=1.57-2.63*hold
+        }
+      }
     })
+    if(!guard){
+      sword(fight,armed,arms[1][0])
+      if(fight.guarding)arms[0][0].rotation.x=1.12
+    }
     for(const [g,k] of scarf){
       const attr=g.attributes.position
       for(let i=0;i<attr.count;i++){

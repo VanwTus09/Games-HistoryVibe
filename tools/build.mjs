@@ -55,7 +55,7 @@ for (const game of ['3d', '2d']) {
     description: temple ? 'Lẻn qua sân chùa, thu thập ba ấn đồng và đưa mật thư ra cổng Nam trong một đêm thời Trần.'
       : 'Điều tra vụ án Trần Quốc Chẩn, đối chiếu lời khai và khám phá bảy kết cục.',
     logo,
-    style: typefaces(temple ? [400,600] : [400,600,700]) + read(src + (temple ? 'style.css' : 'game.css')),
+    style: typefaces(temple ? [400,600] : [400,600,700]) + (temple ? read(src+'style.css')+read(src+'battle.css') : read(src+'game.css')),
     body: temple ? '<div id="loading">Đang mở cổng Tư Phúc…</div>'
       : '<main id="game"></main><dialog id="layer"></dialog><div role="status" id="notice"></div>',
     script: (temple ? templeAssets() : storyAssets()) + bundled.outputFiles[0].text.replaceAll('</script','<\\/script'),

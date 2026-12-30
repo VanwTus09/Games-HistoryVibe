@@ -1,6 +1,13 @@
-# Ghi chú phát triển · Sử Việt 2.2.0
+# Ghi chú phát triển · Sử Việt 2.3.0
 
 [Trang dự án](README.md) · [Cảnh Blender](art/README.md) · [Quay gameplay](FILMS.md) · [Chơi trên web](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+
+## Bản 2.3.0
+
+- Camera xoay theo chuyển động chuột trên vùng chơi. Phím **L** bật hoặc tắt khóa con trỏ. Khi cận chiến, máy quay nhích lên qua vai phải để người chơi thấy mũi giáo.
+- [Chín câu hỏi](src/3d/history.js) chia theo ba chủ đề. Mỗi lượt chọn một câu cho mỗi ấn. Số `seed` cố định nội dung và vị trí đáp án khi tải lại. Bảng câu hỏi dừng đồng hồ và giao chiến.
+- [Luật chiến đấu](src/3d/combat.js) xử lý truy đuổi, tìm đường, phục kích, đỡ, phản đòn và liên kích. [Vũ khí](src/3d/blade.js) gắn vào khớp của mô hình. [Hiệu ứng](src/3d/ambience.js) gồm đèn lồng, hoa đăng, lá rơi và mưa.
+- Tệp lưu 2.2 vẫn dùng được. Nếu đã có ấn, người chơi nhận kiếm và bỏ qua phục kích đầu. Nếu cửa đã mở, cả hai trận đều được tính là đã qua. Khi tải lại giữa trận, người chơi giữ các ấn và đấu lại trận đang dở.
 
 ## Bản 2.2.0
 
@@ -31,7 +38,7 @@
 
 | Bản | Khóa lưu | Mốc phục hồi |
 | --- | --- | --- |
-| 3D | `su-viet.tuphuc.2` | Ấn đã thu thập, trạng thái khóa và chặng đưa thư |
+| 3D | `su-viet.tuphuc.2` | Ấn đã thu thập, bộ câu hỏi, trận đã vượt, số đối thủ đã hạ, trạng thái khóa và chặng đưa thư |
 | 2D | `su-viet.1328.v1` | Các bước đã chọn và bộ sưu tập kết cục |
 
 ## Kiểm tra và xuất bản
@@ -59,7 +66,7 @@ node tests/2d/browser.mjs
 node tests/3d/browser.mjs
 ```
 
-[Chrome 3D](media/3d/chrome.json) và [Edge 3D](media/3d/edge.json) ghi 15 mốc từ đầu cầu đến cổng Nam. [Chrome 2D](media/2d/check.json) và [Edge 2D](media/2d/edge.json) ghi bảy đường chơi. [Bài thử chạm](media/3d/touch.json) dùng mô phỏng Chrome. So sánh `sha256` của từng báo cáo với `Get-FileHash play/*.html` trước khi sử dụng làm bằng chứng.
+[Chrome 3D](media/3d/chrome.json) và [Edge 3D](media/3d/edge.json) ghi 18 mốc từ đầu cầu đến cổng Nam, gồm câu hỏi, phục kích và trận đội trưởng. [Chrome 2D](media/2d/check.json) và [Edge 2D](media/2d/edge.json) ghi bảy đường chơi. [Bài thử chạm](media/3d/touch.json) dùng mô phỏng Chrome. So sánh `sha256` của từng báo cáo với `Get-FileHash play/*.html` trước khi sử dụng làm bằng chứng.
 
 ### Đưa lên web
 

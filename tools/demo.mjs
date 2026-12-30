@@ -1,5 +1,6 @@
 // Capture the standalone game with a 24 fps animation clock. No game state is injected.
 import {chromium} from 'playwright-core'
+import {quizFor} from '../src/3d/history.js'
 import {pathToFileURL} from 'node:url'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
@@ -58,17 +59,18 @@ try{
     await run(54,'Shift','w')
     await run(5,'w')
     await p.keyboard.press('e')
-    assert.equal((await run(19)).s.mask,1)
-    await run(16,'w')
+    const question=await run(52)
+    assert.equal(question.mode,'quiz')
+    await p.keyboard.press(String(quizFor(question.s.seed,0).correct+1))
+    const approach=await run(58)
+    assert.equal(approach.s.mask,1)
+    await run(14,'j')
+    await run(14,'j')
+    const victory=await run(27,'j')
+    assert.equal(victory.s.wave,1)
+    await run(15,'w')
     await run(20,'q')
-    await run(9,'Shift','w')
-    await run(41,'Shift','w','Space')
-    await run(20,'r')
-    await run(33,'Shift','w')
-    await p.keyboard.press('e')
-    assert.equal((await run(22)).s.mask,3)
-    await run(20,'r')
-    await run(29)
+    await run(29,'Shift','w')
   }
   encoder.stdin.end()
   const [code]=await closed

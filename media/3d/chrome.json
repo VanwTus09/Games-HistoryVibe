@@ -1,97 +1,169 @@
 {
   "browser": "159.0.8154.113",
   "offline": true,
-  "sha256": "b41519835d0bc3a794a8126964c02dcf87d8ed777a5bfbf5103e2f1da1940433",
+  "sha256": "947306fd6a19131e8f4922d63f9e3a41c3e2fa0887413318e5fc1d5d8da8c25b",
   "sequence": [
     {
       "name": "01-bridge",
       "mode": "play",
       "mask": 0,
-      "caught": 0
+      "caught": 0,
+      "wave": 0,
+      "defeated": 0,
+      "hp": 100
     },
     {
       "name": "02-pond",
       "mode": "play",
       "mask": 0,
-      "caught": 0
+      "caught": 0,
+      "wave": 0,
+      "defeated": 0,
+      "hp": 100
     },
     {
       "name": "03-seal",
       "mode": "play",
       "mask": 0,
-      "caught": 0
+      "caught": 0,
+      "wave": 0,
+      "defeated": 0,
+      "hp": 100
+    },
+    {
+      "name": "16-question",
+      "mode": "quiz",
+      "mask": 0,
+      "caught": 0,
+      "wave": 0,
+      "defeated": 0,
+      "hp": 100
+    },
+    {
+      "name": "17-duel",
+      "mode": "play",
+      "mask": 1,
+      "caught": 0,
+      "wave": 0,
+      "defeated": 0,
+      "hp": 100
     },
     {
       "name": "04-courtyard",
       "mode": "play",
       "mask": 1,
-      "caught": 0
+      "caught": 0,
+      "wave": 1,
+      "defeated": 1,
+      "hp": 100
     },
     {
       "name": "05-west",
       "mode": "play",
       "mask": 1,
-      "caught": 0
+      "caught": 0,
+      "wave": 1,
+      "defeated": 1,
+      "hp": 100
     },
     {
       "name": "06-east",
       "mode": "play",
       "mask": 3,
-      "caught": 0
+      "caught": 0,
+      "wave": 1,
+      "defeated": 1,
+      "hp": 100
+    },
+    {
+      "name": "18-captain",
+      "mode": "play",
+      "mask": 7,
+      "caught": 0,
+      "wave": 1,
+      "defeated": 1,
+      "hp": 100
     },
     {
       "name": "07-gate",
       "mode": "play",
       "mask": 7,
-      "caught": 0
+      "caught": 0,
+      "wave": 2,
+      "defeated": 3,
+      "hp": 71
     },
     {
       "name": "08-lock",
       "mode": "lock",
       "mask": 7,
-      "caught": 0
+      "caught": 0,
+      "wave": 2,
+      "defeated": 3,
+      "hp": 71
     },
     {
       "name": "09-solved",
       "mode": "lock",
       "mask": 7,
-      "caught": 0
+      "caught": 0,
+      "wave": 2,
+      "defeated": 3,
+      "hp": 71
     },
     {
       "name": "10-open",
       "mode": "play",
       "mask": 7,
-      "caught": 0
+      "caught": 0,
+      "wave": 2,
+      "defeated": 3,
+      "hp": 71
     },
     {
       "name": "11-letter",
       "mode": "play",
       "mask": 7,
-      "caught": 0
+      "caught": 0,
+      "wave": 2,
+      "defeated": 3,
+      "hp": 71
     },
     {
       "name": "12-night",
       "mode": "play",
       "mask": 7,
-      "caught": 0
+      "caught": 0,
+      "wave": 2,
+      "defeated": 3,
+      "hp": 71
     },
     {
       "name": "13-escape",
       "mode": "play",
       "mask": 7,
-      "caught": 0
+      "caught": 0,
+      "wave": 2,
+      "defeated": 3,
+      "hp": 71
     },
     {
       "name": "14-south",
       "mode": "play",
       "mask": 7,
-      "caught": 0
+      "caught": 0,
+      "wave": 2,
+      "defeated": 3,
+      "hp": 71
     },
     {
       "name": "15-finish",
       "mode": "won",
       "mask": 7,
-      "caught": 0
+      "caught": 0,
+      "wave": 2,
+      "defeated": 3,
+      "hp": 71
     }
   ],
   "passed": true

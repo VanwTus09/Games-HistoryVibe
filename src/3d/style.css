@@ -2,8 +2,7 @@
 :root{--gold:#f3cf88;--cream:#fff1d6;--dark:#101619;--line:#f2c77a6e;--serif:'Lora',Georgia,serif;--sans:'Be Vietnam Pro',sans-serif;font:15px var(--sans);color:var(--cream)}
 [hidden]{display:none!important}
 body{margin:0;overflow:hidden;background:var(--dark);touch-action:none}
-canvas{display:block;touch-action:none;cursor:grab}
-canvas:active{cursor:grabbing}
+canvas{display:block;touch-action:none;cursor:crosshair}
 #loading{position:fixed;inset:0;display:grid;place-content:center;z-index:50;background:#0e2128;font:600 22px var(--serif);color:var(--gold)}
 button,a{pointer-events:auto;cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
 button{display:inline-flex;align-items:center;justify-content:center;background:#12161cbd;border:1px solid var(--line);border-radius:50%;width:43px;height:43px;padding:0;gap:8px;transition:background-color .16s}
@@ -60,7 +59,7 @@ kbd{font:600 11px var(--sans);padding:4px 7px;margin-right:5px;border:1px solid 
 #stick b{width:50px;height:50px;background:#fff3ce77;border:1px solid #ffebb7;border-radius:50%}
 .touch button{right:6%;width:68px;height:68px}
 .touch svg{width:32px;height:32px}
-#challenge,#panel{inset:0;pointer-events:auto}
+#challenge,#panel{position:absolute;inset:0;pointer-events:auto}
 #challenge{background:linear-gradient(#060b12c4,transparent 36% 65%,#0b1318eb);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:5vh 0 4vh;text-align:center}
 #challenge h2{font:600 26px var(--serif);margin:0}
 #challenge p{font-size:14px;margin:6px}
