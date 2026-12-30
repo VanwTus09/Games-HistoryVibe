@@ -38,8 +38,9 @@ function storyAssets() {
 
 function templeAssets(game='3d') {
   const file = gzipSync(readFileSync('public/models/TuPhuc.glb'), {level:9}).toString('base64')
+  const shops = game==='port' ? gzipSync(readFileSync('public/models/HoiAn.glb'), {level:9}).toString('base64') : undefined
   const surfaces = game==='port' ? Object.fromEntries(readdirSync('public/port').filter(name=>name.endsWith('.jpg')).sort().map(name=>[name,inline('public/port/'+name,'image/jpeg')])) : undefined
-  return 'const ASSETS=' + JSON.stringify({file, icons:iconsFor(game), logo, music, surfaces}) + ';\n'
+  return 'const ASSETS=' + JSON.stringify({file, icons:iconsFor(game), logo, music, surfaces, shops}) + ';\n'
 }
 
 for (const dir of ['play', 'dist/an-oan', 'dist/tu-phuc']) mkdirSync(dir, {recursive:true})

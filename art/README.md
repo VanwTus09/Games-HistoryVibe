@@ -1,3 +1,23 @@
+# Hội An shophouses
+
+Open [HoiAn.blend](HoiAn.blend) in Blender 4.5 LTS to inspect three adjacent shops. The file contains the buildings, a sun and a preview camera. Vertex colours show the base palette. The river, lights, plants, street furniture, characters and surface scans are added by the browser game.
+
+The architecture is an original interpretation of Hội An. The [Sketchfab scene by WannesVanHooste](https://sketchfab.com/3d-models/cityscene-hoi-an-vietnam-3ba1b177678a42198c9bb5b277211a3d) provided a visual reference for the waterfront. No mesh or texture from that scene is distributed here.
+
+## Rebuild
+
+From the repository root, run the following with Blender 4.5, Node and the project dependencies installed. Back up manual edits first. The Python generator overwrites both the Blender file and [the runtime GLB](../public/models/HoiAn.glb).
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P art/port.py
+npm run build
+npm test
+```
+
+Keep the mesh names in the form `Silk_Wall`, pairing Silk, Tea or Kiln with Wall, Wood, Trim, Stone and Tile. Each part uses an active Tint vertex colour attribute and a UV layer. The scene offsets separate the modules for inspection. [The game](../src/port/shops.js) places each module using local geometry and the existing six-metre building grid. Recheck collisions if the ground footprint changes.
+
+---
+
 # Cảnh Tư Phúc trong Blender
 
 Mở [TuPhuc.blend](TuPhuc.blend) với Blender 4.5 LTS. Trên Windows có thể dùng [Mo-Blender.cmd](Mo-Blender.cmd) khi Blender nằm trong PATH, thư mục cài đặt chuẩn hoặc `.work/blender-4.5.18-windows-x64/` ở gốc dự án. Bản portable ở máy dựng không đi kèm Git.

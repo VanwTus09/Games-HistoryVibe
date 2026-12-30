@@ -1,9 +1,33 @@
+import {gunzipSync} from 'node:zlib'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {dirname,join} from 'node:path'
 import {once} from 'node:events'
 import {createPreview} from '../server/serve.mjs'
+
+test('The Blender shophouses carry each surface, vertex tint and UV set in the offline game',()=>{
+  const file=readFileSync('public/models/HoiAn.glb')
+  assert.equal(file.toString('ascii',0,4),'glTF')
+  const gltf=JSON.parse(file.toString('utf8',20,file.readUInt32LE(12)+20))
+  for(const type of ['Silk','Tea','Kiln'])for(const layer of ['Wall','Wood','Stone','Trim','Tile']){
+    const name=type+'_'+layer
+    const mesh=gltf.meshes.find(m=>m.name===name)
+    assert.ok(mesh,name)
+    const {attributes}=mesh.primitives[0]
+    for(const attr of ['POSITION','COLOR_0','NORMAL','TEXCOORD_0']){
+      assert.ok(gltf.accessors[attributes[attr]]?.count>0,name+' '+attr)
+    }
+    if(layer==='Wall'){
+      const {min,max}=gltf.accessors[attributes.POSITION]
+      assert.ok(max[0]-min[0]<=6.05&&max[2]-min[2]<=8.36,'Respect the collision footprint')
+    }
+  }
+  const page=readFileSync('play/Hoi-An.html','utf8')
+  const encoded=page.match(/"shops":"([A-Za-z0-9+/=]+)"/)?.[1]
+  assert.ok(encoded)
+  assert.ok(gunzipSync(Buffer.from(encoded,'base64')).equals(file))
+})
 
 test('Documentation links resolve to the shipped game files, footage and notes',()=>{
   for (const file of ['README.md','NOTES.md','FILMS.md','art/README.md','docs/2D.md','docs/3D.md']) {

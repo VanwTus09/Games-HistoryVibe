@@ -44,11 +44,11 @@ export function weather(scene){
  }))
  sky.scale.x=-1;sky.rotation.y=1.15
  scene.add(sky)
- const key=new T.DirectionalLight(0xffd2a0,3.6)
+ const key=new T.DirectionalLight(0xffdfb9,3.33)
  key.castShadow=true;key.shadow.mapSize.set(2048,2048)
  Object.assign(key.shadow.camera,{left:-31,right:31,top:31,bottom:-31,near:1,far:164})
  key.shadow.normalBias=.021;key.shadow.bias=-.00018;key.shadow.radius=2
- scene.add(key,key.target,new T.HemisphereLight(0xb6cbe2,0xd6b899,1.88))
+ scene.add(key,key.target,new T.HemisphereLight(0xb6cbe2,0xd6b899,2.02))
  const shader=Reflector.ReflectorShader
  const water=new Reflector(new T.PlaneGeometry(171,45),{
   textureWidth:640,textureHeight:360,multisample:0,clipBias:.003,
@@ -80,7 +80,7 @@ export function weather(scene){
       vec3 base=mix(vec3(.014,.065,.069),vec3(.078,.197,.164),clamp(h,0.,1.));
       vec3 c=mix(base,reflection,.21+.63*pow(1.-angle,2.));
       vec3 n=normalize(vec3(d.x*.96,1.,d.y*.98));
-      float glint=pow(max(dot(reflect(-eye,n),normalize(vec3(-.82,.44,-.24))),0.),100.);
+      float glint=pow(max(dot(reflect(-eye,n),normalize(vec3(-.72,.52,.43))),0.),100.);
       c+=vec3(2.,1.42,.85)*glint;
       c*=.8+.2*smoothstep(9.,11.,pos.z);
       gl_FragColor=vec4(c,1.);
@@ -98,7 +98,7 @@ export function weather(scene){
  }
  return (p,t)=>{
   time=t
-  key.target.position.set(p.x,0,p.z);key.position.set(p.x-62,34,p.z-19)
+  key.target.position.set(p.x,0,p.z);key.position.set(p.x-46,47,p.z+32)
   sky.position.set(p.x,0,p.z)
   water.material.uniforms.time.value=t
  }

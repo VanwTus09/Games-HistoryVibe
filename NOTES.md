@@ -1,4 +1,12 @@
-# Sử Việt · 2.5.0
+# Sử Việt · 2.6.0
+
+## The waterfront
+
+Three original shophouses from [Blender](art/HoiAn.blend) share five surface types. [The renderer](src/port/shops.js) instances these meshes along both shopping streets and the rear row. Geometry, UV coordinates and vertex colours travel in the embedded GLB. The runtime adds scanned maps, plants, shop signs, lighting and furnishings. The updated intro crosses the street before cutting to the rescue.
+
+The HUD uses a smaller marker and compass and a transparent objective panel to preserve the view. Quest rules, controls and saves are unchanged. The [asset test](tests/site.test.mjs) covers surface names, attributes, wall bounds and offline embedding. The port browser route also checks for WebGL shader compilation failures.
+
+## 2.5.0
 
 ## Fire on the river
 

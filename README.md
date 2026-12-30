@@ -2,7 +2,9 @@
 
 **[Play Hội An](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)** · [Standalone HTML](play/Hoi-An.html) · [Port source](src/port/) · [Development notes](NOTES.md)
 
-[![Arrival at the trading port](media/port/quay.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+[![A row of ochre shophouses in the opening shot](media/port/facades.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+
+[Walk through the market](media/port/market.jpg) · [Central pier](media/port/quay.jpg) · [Editable Blender street](art/HoiAn.blend) · [Rebuild the shophouses](art/README.md)
 
 ## Dấu son trên bến
 

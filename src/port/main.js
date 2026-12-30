@@ -30,10 +30,15 @@ async function boot(){
   camera.fov=camera.aspect<1?68:54;camera.updateProjectionMatrix()
  }
  resize();addEventListener('resize',resize)
- const data=Uint8Array.from(atob(ASSETS.file),c=>c.charCodeAt(0))
- const raw=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
- const model=(await new GLTFLoader().parseAsync(raw,'')).scene
- const world=town(scene),river=incident(scene,vessel(scene,false)),hero=model.getObjectByName('Envoy'),base=model.getObjectByName('Watch')
+ const loader=new GLTFLoader()
+ async function unpack(file){
+  const data=Uint8Array.from(atob(file),c=>c.charCodeAt(0))
+  const raw=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  return (await loader.parseAsync(raw,'')).scene
+ }
+ const [model,houses]=await Promise.all([unpack(ASSETS.file),unpack(ASSETS.shops)])
+ await document.fonts.load('700 80px Lora','Trầm Hương Hội An Gốm').catch(()=>{})
+ const world=town(scene,houses),river=incident(scene,vessel(scene,false)),hero=model.getObjectByName('Envoy'),base=model.getObjectByName('Watch')
  function avatar(root,foe=false){
   scene.add(root)
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.89})
@@ -63,7 +68,7 @@ async function boot(){
  const storage='su-viet.hoian.1'
  let s=blank(),f=battle(),p=player()
  try{s=restore(localStorage.getItem(storage))}catch{}
- let race=null,yaw=0,pitch=.183,range=4.9,t=0,mode='play',current=-1,dash=0,cd=0,dx=0,dz=0,speed=0,hover,drag,stick,stx=0,stz=0,toast=0,locked=false,blockId
+ let race=null,yaw=0,pitch=.132,range=5.26,t=0,mode='play',current=-1,dash=0,cd=0,dx=0,dz=0,speed=0,hover,drag,stick,stx=0,stz=0,toast=0,locked=false,blockId
  const keys=new Set()
  setup()
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -139,7 +144,7 @@ async function boot(){
   if(a==='quality'){low=!low;resize();pause();return}
   if(a==='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch(()=>{});return}
   if(a==='reset'){panel('Quay lại đầu bến?','<p>Tiến độ, hàng và tiền của chương Hội An sẽ bị xóa. Hai chương cũ vẫn được giữ.</p>',action('restart','Chơi lại')+action('pause','Giữ tiến độ'));return}
-  if(a==='restart'){opening=!reduced.matches;lastIntro=performance.now();race=null;s=blank();p=player();f=battle();yaw=dash=cd=toast=0;pitch=.183;save();show('play');return}
+  if(a==='restart'){opening=!reduced.matches;lastIntro=performance.now();race=null;s=blank();p=player();f=battle();yaw=dash=cd=toast=0;pitch=.132;save();show('play');return}
   if(mode==='shop'){
    const j=Number(a.at(-1)),sell=a.startsWith('sell')
    const ok=trade(s,current-5,j,sell)
@@ -197,7 +202,7 @@ async function boot(){
   if(k==='Space'){e.preventDefault();dodge()}
   if(k==='KeyJ')attack()
   if(k==='KeyK')block(true)
-  if(k==='KeyC'){yaw=p.yaw;pitch=.214}
+  if(k==='KeyC'){yaw=p.yaw;pitch=.132}
   if(k==='KeyL'){
    if(locked)document.exitPointerLock()
    else canvas.requestPointerLock?.()?.catch(()=>note('Trình duyệt không cho khóa con trỏ.'))
@@ -266,7 +271,7 @@ async function boot(){
    else if(before!==Math.ceil(s.left/5))save()
   }
   tick(f,p,t,dt,!!dash)
-  if(!f.health){p=player();f=battle();yaw=dash=0;pitch=.183;note('Được cứu về bến. Hàng, tiền và tiến độ vẫn còn.')}
+  if(!f.health){p=player();f=battle();yaw=dash=0;pitch=.132;note('Được cứu về bến. Hàng, tiền và tiến độ vẫn còn.')}
   document.body.classList.toggle('armed',s.stage>=2&&!p.boat)
   if(race){
    const result=checkRace(p,s,race,dt)
@@ -288,7 +293,7 @@ async function boot(){
    fn(m.x,m.z-(i>=5?1.32:0),pi,t,false)
   })
   walkers.forEach((fn,i)=>{
-   const u=t*.094+i*2.1,x=48*Math.cos(u*.42),z=[2.2,5.76,-16,-19.2,-35][i%5]
+   const u=t*.094+i*2.1+.15,x=48*Math.cos(u*.42),z=[2.2,5.76,-16,-19.2,-35][i%5]
    fn(x,z+.54*Math.sin(u),Math.sin(u*.42)>0?pi/2:-pi/2,t+i,true)
   })
   const tilt=p.boat?(waiting(s)&&!race?.445:.34):pitch,focus=p.boat?1.26:1.54
@@ -299,11 +304,21 @@ async function boot(){
    if(z<=8.65&&solid(x,z,.13)||Math.abs(z-9)<.23&&[0,42,-42].some(k=>Math.abs(Math.abs(x-k)-2.47)<.24)){arm=Math.max(.52,d-.16);break}
   }
   camera.position.set(p.x+arm*a,focus+arm*Math.tan(tilt),p.z+arm*b)
-  camera.rotation.set(-tilt-.014,yaw,0,'YXZ');if(opening&&now-lastIntro<5100){
+  camera.rotation.set(-tilt-.014,yaw,0,'YXZ')
+  const elapsed=now-lastIntro
+  if(opening&&elapsed<7200){
    document.body.classList.add('opening')
-   const u=(now-lastIntro)/5100
-   camera.position.set(15.4+3.5*u,1.16+.54*u,21.7-1.4*u)
-   camera.lookAt(18.7,.65+.27*u,27.6)
+   const establishing=elapsed<3250
+   get('scene').classList.toggle('quay',establishing)
+   if(establishing){
+    const u=elapsed/3250
+    camera.position.set(17.6-u*4.25,5.75-u*1.63,6.94-u*1.525)
+    camera.lookAt(9.6-u*1.2,3.01,-4.05)
+   }else{
+    const u=(elapsed-3250)/3950
+    camera.position.set(15.4+3.5*u,1.16+.54*u,21.7-1.4*u)
+    camera.lookAt(18.7,.65+.27*u,27.6)
+   }
   }else if(opening){skip();note('Loan gọi với từ đầu cầu. “Chị ơi! Khoan xuống thuyền!”',3)}
   camera.updateMatrixWorld()
   hero.visible=arm>1

@@ -16,6 +16,9 @@ try{
  const alternate=process.env.PORT_ROUTE==='steal'
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',msg=>{
+  if(msg.type()==='error'&&/WebGLProgram|shader error/i.test(msg.text()))errors.push(msg.text().slice(0,270))
+ })
  const state=()=>page.evaluate(()=>observe())
  const press=k=>page.keyboard.press(k)
  const wait=(fn,a,timeout=25000)=>page.waitForFunction(fn,a,{timeout})
