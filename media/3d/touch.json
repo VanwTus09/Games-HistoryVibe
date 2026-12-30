@@ -1,0 +1,14 @@
+{
+  "version": "159.0.8154.113",
+  "offline": true,
+  "sha256": "477762f0f427889e5199d85a6242ea0d4f6da4866b6363003e3782ec80f0e1db",
+  "tested": [
+    "joystick",
+    "simultaneous move and dash",
+    "rotate",
+    "dash",
+    "pause",
+    "quality"
+  ],
+  "emulated": true
+}

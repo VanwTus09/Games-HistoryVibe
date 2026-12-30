@@ -1,1 +1,0 @@
-{"name":"su-viet-3d","version":"2.0.0","private":true,"type":"module","scripts":{"build":"node tools/build.mjs","test":"node --test tests/logic.mjs","playtest":"node tests/browser.mjs"},"dependencies":{"@fontsource/be-vietnam-pro":"^6.0.1","@fontsource/lora":"^6.0.1","@phosphor-icons/core":"^2.1.1","esbuild":"^0.28.2","playwright-core":"^1.66.1","three":"^0.180.0"}}

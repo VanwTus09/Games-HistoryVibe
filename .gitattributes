@@ -1,4 +1,20 @@
 * text=auto
 *.md text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.py text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.cmd text eol=crlf
+*.html text eol=lf
+play/*.html -text -diff linguist-generated=true
+*.glb binary
+*.blend binary
+*.webp binary
+*.mp3 binary
+*.jpg binary
+*.png binary
+*.mp4 binary
 .gitignore text eol=lf
 .gitattributes text eol=lf

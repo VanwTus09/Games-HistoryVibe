@@ -1,0 +1,83 @@
+# Ghi chú phát triển · Sử Việt 2.1.0
+
+[Trang dự án](README.md) · [Cảnh Blender](art/README.md) · [Quay gameplay](FILMS.md) · [Chơi trên web](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+
+## Bản 2.1.0
+
+- Hai trò chơi dùng chung một bộ phụ thuộc npm, một mẫu HTML và một lệnh dựng. Mã nguồn của hai chế độ tách riêng trong [src/3d](src/3d/) và [src/2d](src/2d/).
+- Trang gốc mở Đêm Tư Phúc. Từ menu tạm dừng hoặc màn kết, chọn **Chơi bản 2D**. Trên màn hình chính của Án oan năm 1328, nhấn **Đêm Tư Phúc · 3D** để quay lại. Khi trình duyệt không mở được cảnh 3D, trang tải có liên kết sang truyện 2D.
+- Chữ Sử Việt và nhạc nền dùng chung một tệp nguồn cho mỗi loại. Hai tệp phát hành ngoại tuyến độc lập, không yêu cầu một tệp nằm cạnh tệp còn lại.
+
+## Từ phiên bản cũ
+
+| Tệp cũ | Vị trí hiện tại |
+| --- | --- |
+| `su-viet-3d/Su-Viet-3D.html` | [play/Su-Viet-3D.html](play/Su-Viet-3D.html) |
+| `su-viet/Su-Viet.html` | [play/Su-Viet.html](play/Su-Viet.html) |
+| `su-viet-3d/assets/TuPhuc.blend` | [art/TuPhuc.blend](art/TuPhuc.blend) |
+| `su-viet-3d/assets/TuPhuc.glb` | [public/models/TuPhuc.glb](public/models/TuPhuc.glb) |
+| `su-viet-3d/tools/forge.py` | [art/forge.py](art/forge.py) |
+| `su-viet*/evidence/` | [media/3d](media/3d/) và [media/2d](media/2d/) |
+
+### Dữ liệu người chơi
+
+`localStorage` lưu dữ liệu theo trình duyệt và địa chỉ truy cập. Bản web và tệp trên ổ đĩa có thể có tiến độ khác nhau. Trước khi chuyển chỗ tệp bản 2D, vào **Cài đặt → Tải bản lưu**. Mở lại tệp JSON từ Cài đặt trên trang mới. Bản 3D chỉ có tự lưu tại máy, chưa có chức năng nhập hoặc xuất tiến độ.
+
+| Bản | Khóa lưu | Mốc phục hồi |
+| --- | --- | --- |
+| 3D | `su-viet.tuphuc.2` | Ấn đã thu thập, trạng thái khóa và chặng đưa thư |
+| 2D | `su-viet.1328.v1` | Các bước đã chọn và bộ sưu tập kết cục |
+
+## Kiểm tra và xuất bản
+
+Từ một bản sao mới, cài Node.js 22 và npm 10. Lần đầu cần mạng để tải phụ thuộc. Cài Chrome để kiểm tra bằng trình duyệt. Không cần Blender nếu chỉ dựng HTML từ mô hình có sẵn.
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm ci` | Cài các gói đã khóa trong [package-lock.json](package-lock.json). |
+| `npm run build` | Ghi lại hai bản ở `play/` và hai trang ở `dist/`. |
+| `npm test` | Kiểm tra cốt truyện, dữ liệu lưu, mô hình, va chạm, lính gác, lối ra, trang tĩnh và phạm vi phục vụ của máy chủ. Chạy sau build. |
+| `npm start` | Mở máy chủ tại `http://127.0.0.1:4173/`. Dừng bằng Ctrl+C. Chạy lại sau mỗi lần dựng. |
+| `npm run test:site` | Khởi chạy máy chủ tạm, kiểm tra chuyển chế độ, giao diện di động và truyện khi không có WebGL. |
+| `npm run test:browser` | Mở hai tệp ngoại tuyến trong Chrome, chạy thử cảm ứng và ghi lại kết quả trong `media/`. |
+| `npm run check` | Dựng lại, chạy tất cả các kiểm tra trên, tự đóng trình duyệt. |
+| `npm run film` | Dựng lại [video](media/Gameplay.mp4) bằng Chrome và FFmpeg. |
+
+Để thử trên Edge trong một phiên PowerShell riêng, chạy từ gốc repo sau khi dựng xong.
+
+```powershell
+$env:CHANNEL = 'msedge'
+$env:CAPTURE = '0'
+node tests/2d/browser.mjs
+node tests/3d/browser.mjs
+```
+
+[Chrome 3D](media/3d/chrome.json) và [Edge 3D](media/3d/edge.json) ghi 15 mốc từ đầu cầu đến cổng Nam. [Chrome 2D](media/2d/check.json) và [Edge 2D](media/2d/edge.json) ghi bảy đường chơi. [Bài thử chạm](media/3d/touch.json) dùng mô phỏng Chrome. So sánh `sha256` của từng báo cáo với `Get-FileHash play/*.html` trước khi sử dụng làm bằng chứng.
+
+### Đưa lên web
+
+[tools/build.mjs](tools/build.mjs) điền tiêu đề, CSS, tài nguyên và mã JavaScript vào [index.html](index.html). Hai trang web có thêm thẻ khai báo đường dẫn sang chế độ còn lại. Chỉ phục vụ **nội dung của `dist/`** từ gốc tên miền. Phải giữ cấu trúc thư mục để `/an-oan/` mở đúng trang con.
+
+```text
+dist/
+├── index.html
+└── an-oan/
+    └── index.html
+```
+
+Bản đang chạy dùng ChatGPT Sites. [tools/site-static.mjs](tools/site-static.mjs) nhận đường dẫn đến một thư mục Sites riêng đã có cấu hình `.openai/hosting.json` với `static.directory` là `dist`. Script chép hai trang và so sánh từng byte. Thao tác lưu phiên bản, xuất bản và quản lý quyền truy cập thực hiện trong Sites. Đẩy GitHub không tự cập nhật bản đang chơi.
+
+Để thử bản công khai, mở PowerShell từ gốc repo đã cài phụ thuộc.
+
+```powershell
+$env:SITE_URL = 'https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/'
+npm run test:site
+```
+
+Nếu phát hành gặp lỗi, dùng phiên bản gần nhất đã chạy tốt trong Sites hoặc dựng lại từ commit tương ứng ở một thư mục mới. Chạy lại bài thử với địa chỉ thực sau khi xuất bản.
+
+## Nguồn tài nguyên
+
+- [Mô hình Blender](art/) và [mã chuyển động](src/3d/actors.js) của Sử Việt. Xem [thiết kế tranh](art/art-direction.json) và [ghi chú sử liệu](docs/2D.md#sử-liệu-và-sáng-tác).
+- [Logo](brand/logo.webp) và [tranh](public/images/) tạo bằng ImageGen. [Nhạc nền](public/audio/trieu.mp3) tạo bằng Sound. Video gameplay không có đường tiếng.
+- [Three.js](THREE-LICENSE.txt) và [Phosphor Icons](docs/licenses/PHOSPHOR.txt) dùng giấy phép MIT. [Lora](docs/licenses/LORA.txt) và [Be Vietnam Pro](docs/licenses/BE-VIETNAM-PRO.txt) dùng SIL Open Font License 1.1. Giấy phép này áp dụng cho từng thư viện tương ứng.

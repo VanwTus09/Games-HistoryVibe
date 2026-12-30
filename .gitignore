@@ -15,3 +15,8 @@ node_modules/
 *.log
 Thumbs.db
 .DS_Store
+
+# Static bundle and pre-migration local copies
+/dist/
+/su-viet/Su-Viet.html
+/su-viet-3d/Su-Viet-3D.html

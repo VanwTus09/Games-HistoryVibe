@@ -1,0 +1,25 @@
+{
+  "name": "games-historyvibe",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node server/serve.mjs",
+    "dev": "npm run build && npm start",
+    "test": "node --test tests/2d/game.test.mjs tests/3d/logic.mjs tests/site.test.mjs",
+    "test:browser": "node tests/2d/browser.mjs && node tests/3d/touch.mjs && node tests/3d/browser.mjs",
+    "test:site": "node tests/site-browser.mjs",
+    "film": "node tools/demo.mjs",
+    "check": "npm run build && npm test && npm run test:site && npm run test:browser"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "@fontsource/lora": "^6.0.1",
+    "@phosphor-icons/core": "^2.1.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.180.0"
+  }
+}

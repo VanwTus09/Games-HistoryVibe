@@ -1,0 +1,75 @@
+import { build } from 'esbuild'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+import { fileURLToPath } from 'node:url'
+
+process.chdir(fileURLToPath(new URL('..', import.meta.url)))
+const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
+const inline = (path, mime) => 'data:' + mime + ';base64,' + readFileSync(path).toString('base64')
+const layout = read('index.html')
+const logo = inline('brand/logo.webp', 'image/webp')
+const music = inline('public/audio/trieu.mp3', 'audio/mpeg')
+const iconsRoot = 'node_modules/@phosphor-icons/core/'
+const fonts = ['lora', 'be-vietnam-pro'].map(name => 'node_modules/@fontsource/' + name + '/')
+
+function typefaces(weights) {
+  let css = ''
+  for (const font of fonts) for (const weight of weights) for (const subset of ['vietnamese', 'latin']) {
+    css += read(font + subset + '-' + weight + '.css').replace(/url\(\.\/(.+?woff2)\)/g,
+      (_, file) => 'url(' + inline(font + file, 'font/woff2') + ')')
+  }
+  return css
+}
+
+function iconsFor(game) {
+  return Object.fromEntries(read('src/' + game + '/icons.txt').trim().split(/\s+/).map(key => [
+    key, read(iconsRoot + 'assets/regular/' + key + '.svg').trim().replace('<svg ', '<svg aria-hidden="true" ')
+  ]))
+}
+
+function storyAssets() {
+  const media = { logo, trieu: music }
+  for (const file of readdirSync('public/images').sort()) {
+    if (!/^[a-z]+\.webp$/.test(file)) throw Error('Unexpected illustration ' + file)
+    media[file.split('.')[0]] = inline('public/images/' + file, 'image/webp')
+  }
+  return 'const media=' + JSON.stringify(media) + ',icons=' + JSON.stringify(iconsFor('2d')) + ';\n'
+}
+
+function templeAssets() {
+  const file = gzipSync(readFileSync('public/models/TuPhuc.glb'), {level:9}).toString('base64')
+  return 'const ASSETS=' + JSON.stringify({file, icons:iconsFor('3d'), logo, music}) + ';\n'
+}
+
+for (const dir of ['play', 'dist/an-oan']) mkdirSync(dir, {recursive:true})
+for (const game of ['3d', '2d']) {
+  const temple = game === '3d'
+  const src = 'src/' + game + '/'
+  const bundled = await build({
+    entryPoints:[src + 'main.js'], bundle:true, write:false, target:'es2021', minify:true
+  })
+  const notices = [iconsRoot, ...fonts]
+  if (temple) notices.push('node_modules/three/')
+  const values = {
+    title: temple ? 'Đêm Tư Phúc' : 'Án oan năm 1328',
+    description: temple ? 'Lẻn qua sân chùa, thu thập ba ấn đồng và đưa mật thư ra cổng Nam trong một đêm thời Trần.'
+      : 'Điều tra vụ án Trần Quốc Chẩn, đối chiếu lời khai và khám phá bảy kết cục.',
+    logo,
+    style: typefaces(temple ? [400,600] : [400,600,700]) + read(src + (temple ? 'style.css' : 'game.css')),
+    body: temple ? '<div id="loading">Đang mở cổng Tư Phúc…</div>'
+      : '<main id="game"></main><dialog id="layer"></dialog><div role="status" id="notice"></div>',
+    script: (temple ? templeAssets() : storyAssets()) + bundled.outputFiles[0].text.replaceAll('</script','<\\/script'),
+    notices: notices.map(dir => read(dir + 'LICENSE')).join('\n').replaceAll('--','- -')
+  }
+  const offline = temple ? 'play/Su-Viet-3D.html' : 'play/Su-Viet.html'
+  const online = temple ? 'dist/index.html' : 'dist/an-oan/index.html'
+  for (const path of [offline, online]) {
+    values.alternate = path === offline ? '' : '<link rel="alternate" href="' + (temple ? './an-oan/' : '../') + '">'
+    const html = layout.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+      if (!Object.hasOwn(values, key)) throw Error('Missing template field ' + key)
+      return values[key]
+    })
+    writeFileSync(path, html)
+    console.log(path, Buffer.byteLength(html), 'bytes')
+  }
+}

@@ -1,35 +1,81 @@
-# Sử Việt
+# Sử Việt · Đêm Tư Phúc
 
-Hai trò chơi tiếng Việt lấy cảm hứng từ vụ án Trần Quốc Chẩn năm 1328. Mỗi bản kể một câu chuyện hư cấu và có phần đối chiếu với sử liệu.
+**[Chơi 3D trên trình duyệt](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)** · [Chơi truyện 2D](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/an-oan/) · [Chạy trên máy](#chạy-trên-máy) · [Ghi chú phát triển](NOTES.md) · [Hậu trường video](FILMS.md)
 
-![Sứ giả trước cầu vào chùa Tư Phúc](su-viet-3d/evidence/01-bridge.jpg)
+Trời sắp tối ở chùa Tư Phúc. Ba ấn đồng nằm rải rác hai bên hồ sen. Bạn phải lẻn qua lính tuần, mở cửa chính điện và gặp Trần Quốc Chẩn. Khi bạn trở ra, cây cầu vừa đi qua đã bị chặn.
 
-## Chơi ngay
+[![Sứ giả đứng ở đầu cầu đỏ, nhìn về phía chính điện](media/3d/01-bridge.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
 
-Tải và giải nén kho mã hoặc dùng Git để sao chép về máy. Mở một trong hai tệp HTML bằng Chrome hay Edge. Cả hai trò chơi đều chạy ngoại tuyến và đã kèm tài nguyên.
+## Chuyến đi đầu tiên
 
-| Trò chơi | Tệp mở trên máy | Hướng dẫn |
+Nhấn **W** để qua cầu. Đến gần ấn đồng đầu tiên rồi nhấn **E**. Qua khỏi chân cầu, nhìn sang hai bên để tìm các thủy đình. Giữ khoảng cách với quầng sáng của lính. Nếu bị bắt, bạn vẫn giữ các ấn đã nhặt.
+
+| Phím | Tác dụng |
+| --- | --- |
+| WASD hoặc phím mũi tên | Đi theo hướng camera |
+| Kéo chuột, cuộn chuột | Xoay, đổi khoảng cách |
+| Q / R / C | Xoay trái, xoay phải, đặt lại góc nhìn |
+| Shift / Space | Chạy nhanh, lướt |
+| E | Lấy ấn, mở cửa, giao chứng cứ hoặc qua cổng |
+| A / D, Space, E tại cửa điện | Chọn trục, xoay mặt ấn, thử mở khóa |
+| Tab / Esc | Xem hồ sơ, tạm dừng |
+| M / F | Bật tắt âm thanh, toàn màn hình |
+
+Trên điện thoại, xoay ngang màn hình. Dùng cần trái để đi, vuốt vùng trống để xoay camera và chạm nút chạy để lướt. Nếu máy bị giật, vào **Tạm dừng** và đổi **Đồ họa** sang **Nhẹ**.
+
+### Đường qua sân chùa
+
+| Chặng | Điểm cần chú ý |
+| --- | --- |
+| Cầu đỏ | Trên đầu mỗi vật chứng có dấu chỉ khoảng cách. |
+| Thủy đình Tây và Đông | Chờ lính quay lưng hoặc lướt qua vùng quan sát. |
+| Chính điện | Xem thứ tự các ấn trong hồ sơ. Đến bên bàn sau khi cửa mở. |
+| Cổng Nam | Chọn một trong hai cầu đá. Bạn có 45 giây kể từ bước đầu tiên sau khi nhận thư. |
+
+| Thủy đình Tây | Cửa điện | Đường về đêm |
 | --- | --- | --- |
-| Đêm Tư Phúc · 3D · 2.0.0 | `su-viet-3d/Su-Viet-3D.html` | [Di chuyển, né lính và mở khóa](su-viet-3d/README.md) |
-| Án oan năm 1328 · 2D · 1.0.0 | `su-viet/Su-Viet.html` | [Điều tra và xét án](su-viet/README.md) |
+| ![Ấn ở thủy đình](media/3d/05-west.jpg) | ![Ba trục khóa](media/3d/08-lock.jpg) | ![Trở ra sân chùa](media/3d/12-night.jpg) |
 
-Bản 3D cần WebGL 2. Dùng WASD để di chuyển, kéo chuột để nhìn, giữ Shift để chạy, nhấn Space để lướt và E để tương tác. [Xem 13 giây chơi thử](su-viet-3d/evidence/Gameplay.mp4).
+## Án oan năm 1328
 
-Hai bản lưu tiến độ riêng trong trình duyệt. Khi chuyển tệp sang đường dẫn mới, trình duyệt có thể tạo vùng lưu mới. Bản 2D có chức năng tải và mở bản lưu trong Cài đặt.
+[Chơi bản 2D](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/an-oan/) để nhìn vụ án từ phía triều đình. Trong vai Trần Minh Tông, bạn có thể xem xét ba trong năm địa điểm, ghép manh mối và đối chất trước khi ban chiếu. Một lượt chơi có bốn hồi. Bảy kết cục phụ thuộc vào những gì bạn tìm thấy và cách bạn xử án.
 
-## Dựng từ mã nguồn
+[![Bản đồ điều tra ở Thăng Long](media/2d/04-thang-long.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/an-oan/)
 
-Dùng Node.js 22 và npm 10. Từ thư mục gốc, chạy lệnh sau trong PowerShell để cài phụ thuộc, dựng lại và kiểm thử cả hai bản.
+Hai trò chơi lấy cảm hứng từ vụ án Trần Quốc Chẩn. Nhân vật sứ giả, chứng cứ, cảnh chùa và các kết cục trong game là hư cấu. [Ghi chú sử liệu](docs/2D.md#sử-liệu-và-sáng-tác) phân biệt phần sáng tác và các sự kiện được ghi chép.
 
-```powershell
-foreach ($game in 'su-viet-3d', 'su-viet') {
-    npm.cmd --prefix $game ci
-    if ($LASTEXITCODE) { throw "Lỗi cài gói cho $game" }
-    npm.cmd --prefix $game run build
-    if ($LASTEXITCODE) { throw "Lỗi dựng $game" }
-    npm.cmd --prefix $game test
-    if ($LASTEXITCODE) { throw "Lỗi kiểm thử $game" }
-}
+## Chạy trên máy
+
+**Chơi ngoại tuyến.** [Tải kho mã dạng ZIP](https://github.com/VanwTus09/Games-HistoryVibe/archive/refs/heads/main.zip), giải nén rồi mở [play/Su-Viet-3D.html](play/Su-Viet-3D.html) hoặc [play/Su-Viet.html](play/Su-Viet.html). Mỗi tệp chứa đủ hình, âm thanh và mã để chơi riêng. Dùng Chrome hoặc Edge có WebGL 2 và tăng tốc đồ họa cho bản 3D.
+
+**Phát triển.** Dùng Node.js 22 và npm 10. Chạy các lệnh dưới đây từ gốc repo.
+
+```sh
+npm ci
+npm run build
+npm test
+npm start
 ```
 
-Để sửa cảnh 3D, mở [TuPhuc.blend](su-viet-3d/assets/TuPhuc.blend) trong Blender 4.5 LTS. [Hướng dẫn dựng cảnh](su-viet-3d/README.md#chỉnh-sửa-với-blender) mô tả cách xuất GLB và đóng gói lại. Ứng dụng Blender và các tệp tạm chỉ nằm trên máy phát triển.
+Mở [localhost cổng 4173](http://127.0.0.1:4173/) để chơi. Lệnh build tạo hai trang web trong `dist/` và hai bản ngoại tuyến trong `play/`. Chạy `npm run check` để dựng lại và chơi thử tự động trên Chrome. Xem [cách kiểm tra và xuất bản](NOTES.md).
+
+## Chỉnh sửa thế giới
+
+| Thư mục | Nội dung |
+| --- | --- |
+| [art](art/) | Cảnh Blender, mã Python dựng mô hình và chỉ dẫn mỹ thuật |
+| [brand](brand/) | Chữ Sử Việt dùng chung |
+| [media](media/) | Video chơi thử, ảnh chụp và kết quả theo trình duyệt |
+| [public](public/) | Mô hình GLB, tranh WebP và nhạc MP3 |
+| [src/3d](src/3d/) · [src/2d](src/2d/) | Cảnh, điều khiển, kịch bản và luật chơi |
+| [server](server/) | Máy chủ xem thử hai trang tĩnh trên máy |
+| [tests](tests/) | Kiểm thử logic, lộ trình, thao tác và bố cục |
+| [tools](tools/) | Đóng gói, chuẩn bị bản web và quay gameplay |
+
+**[Hướng dẫn 3D](docs/3D.md)** · **[Hướng dẫn 2D](docs/2D.md)** · **[Dựng lại cảnh bằng Blender](art/README.md)**
+
+## Video và tài nguyên
+
+[Xem clip 13 giây](media/Gameplay.mp4) chạy từ cầu đỏ tới thủy đình Tây. [FILMS.md](FILMS.md) ghi lại các góc máy và cách quay lại bằng Chrome, FFmpeg.
+
+Game dùng Three.js, Phosphor, Lora và Be Vietnam Pro. Các bản HTML chứa thông báo giấy phép của thư viện được sử dụng. Xem [ghi chú tài nguyên](NOTES.md#nguồn-tài-nguyên) và [giấy phép Three.js](THREE-LICENSE.txt).

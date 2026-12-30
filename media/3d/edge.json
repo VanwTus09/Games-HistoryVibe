@@ -1,0 +1,98 @@
+{
+  "browser": "159.0.4402.78",
+  "offline": true,
+  "sha256": "477762f0f427889e5199d85a6242ea0d4f6da4866b6363003e3782ec80f0e1db",
+  "sequence": [
+    {
+      "name": "01-bridge",
+      "mode": "play",
+      "mask": 0,
+      "caught": 0
+    },
+    {
+      "name": "02-pond",
+      "mode": "play",
+      "mask": 0,
+      "caught": 0
+    },
+    {
+      "name": "03-seal",
+      "mode": "play",
+      "mask": 0,
+      "caught": 0
+    },
+    {
+      "name": "04-courtyard",
+      "mode": "play",
+      "mask": 1,
+      "caught": 0
+    },
+    {
+      "name": "05-west",
+      "mode": "play",
+      "mask": 1,
+      "caught": 0
+    },
+    {
+      "name": "06-east",
+      "mode": "play",
+      "mask": 3,
+      "caught": 0
+    },
+    {
+      "name": "07-gate",
+      "mode": "play",
+      "mask": 7,
+      "caught": 0
+    },
+    {
+      "name": "08-lock",
+      "mode": "lock",
+      "mask": 7,
+      "caught": 0
+    },
+    {
+      "name": "09-solved",
+      "mode": "lock",
+      "mask": 7,
+      "caught": 0
+    },
+    {
+      "name": "10-open",
+      "mode": "play",
+      "mask": 7,
+      "caught": 0
+    },
+    {
+      "name": "11-letter",
+      "mode": "play",
+      "mask": 7,
+      "caught": 0
+    },
+    {
+      "name": "12-night",
+      "mode": "play",
+      "mask": 7,
+      "caught": 0
+    },
+    {
+      "name": "13-escape",
+      "mode": "play",
+      "mask": 7,
+      "caught": 0
+    },
+    {
+      "name": "14-south",
+      "mode": "play",
+      "mask": 7,
+      "caught": 0
+    },
+    {
+      "name": "15-finish",
+      "mode": "won",
+      "mask": 7,
+      "caught": 0
+    }
+  ],
+  "passed": true
+}
