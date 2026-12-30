@@ -46,7 +46,7 @@ export function shops(scene,models,scans,sites){
   batch.castShadow=batch.receiveShadow=true
   row.forEach(({x,z,h,tint,reverse},i)=>{
    dummy.position.set(x,0,z)
-   dummy.rotation.y=reverse?Math.PI:0
+   dummy.rotation.y=reverse?Math.PI:row[i].rotation||0
    dummy.scale.set(1,h,1)
    dummy.updateMatrix()
    batch.setMatrixAt(i,dummy.matrix)

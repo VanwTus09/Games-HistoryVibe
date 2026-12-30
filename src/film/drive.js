@@ -1,0 +1,71 @@
+import {buildings,clamp,dist,pi} from '../port/game.js'
+export const stops=[
+ {x:28,z:2.7,name:'Bến sông',view:[33.1,2.05,8.1,30.9,.59,14.1],line:'Chuyến đò đầu tiên ba chở má đi chợ.'},
+ {x:33.5,z:-18,name:'Ngõ thợ may',view:[33.7,2.45,-15,25,2.4,-23],line:'Má nhận may chiếc áo đầu tiên ngay đầu ngõ này.'},
+ {x:-17,z:-18,name:'Phố cũ',view:[-10,2.7,-20,-21,2,-12.4],line:'Ngày mai con đi xa. Ba giữ giúp con cuộn phim này nhé.'}
+]
+export const poles=[-52,-29,-10,10,29,52]
+export const roads=[2.6,-18,-35]
+export const across=[-33.5,0,33.5]
+export const start=()=>({x:-22,z:3.43,yaw:-pi/2,v:0,riding:true,lean:0,roll:0,park:null})
+export function blocked(x,z,r=.3){
+ if(Math.abs(x)>55.8-r||z< -38.8+r||z>8.48-r)return true
+ const u=Math.abs(x)
+ if(buildings.some(m=>Math.abs(x-m.x)<3.19+r&&Math.abs(z-m.z)<4.27+r))return true
+ if(poles.some(px=>Math.abs(x-px)<.21+r)&&[6.03,-14.62,-31.63].some(y=>Math.abs(y-z)<.21+r))return true
+ if(Math.abs(u-4.4)<.41+r&&Math.abs(z+10)<.4+r)return true
+ if(Math.abs(z+22.1)<.95+r&&u<2.28+r)return true
+ if(Math.abs(z+2.33)<1.19+r&&[13.5,19,23.6,45].some(a=>Math.abs(u-a)<(a===19?2.3:1.37)+r))return true
+ if(z>6.21-r&&[7,28,49,4].some(a=>Math.abs(u-a)<1.19+r))return true
+ if(Math.abs(z+33)<.49+r&&[10,23,44].some(a=>Math.abs(u-a)<.62+r))return true
+ return false
+}
+export const near=(p,o,r=5.6)=>o&&dist(p,o)<r
+export function mount(p){
+ if(!p.riding){
+  if(!near(p,p.park,2.7))return false
+  Object.assign(p,p.park,{park:null,riding:true,v:0,lean:0})
+  return true
+ }
+ if(Math.abs(p.v)>1)return false
+ for(const delta of [0,pi,pi/2,-pi/2]){
+  const x=p.x+.88*Math.cos(p.yaw+delta),z=p.z-.88*Math.sin(p.yaw+delta)
+  if(!blocked(x,z)){
+   p.park={x:p.x,z:p.z,yaw:p.yaw}
+   Object.assign(p,{x,z,v:0,lean:0,riding:false})
+   return true
+  }
+ }
+ return false
+}
+export const angle=a=>Math.atan2(Math.sin(a),Math.cos(a))
+export function drive(p,gas,turn,brake,look,dt){
+ let dx,dz
+ if(p.riding){
+  const friction=brake?21:gas*p.v<0?14:!gas?4.7:0
+  if(friction)p.v=Math.sign(p.v)*Math.max(0,Math.abs(p.v)-friction*dt)
+  else p.v=clamp(p.v+gas*dt*7,-3.2,12.8)
+  const spin=turn*(p.v<-.12?-1:1)*clamp(Math.abs(p.v)*.6+.64,.64,2.32)
+  p.yaw-=dt*spin
+  // Help keyboard riders settle onto a straight lane after a turn.
+  const aligned=Math.round(p.yaw/(pi/2))*(pi/2)-p.yaw
+  if(!turn&&Math.abs(aligned)<.15)p.yaw+=aligned*(1-Math.exp(-dt*14))
+  p.lean+=(-spin*Math.abs(p.v)*.013-p.lean)*(1-Math.exp(-dt*7))
+  dx=-Math.sin(p.yaw)*p.v*dt;dz=-Math.cos(p.yaw)*p.v*dt
+ }else{
+  const mag=Math.hypot(gas,turn)
+  p.v=Math.min(1,mag)*(brake?5.3:2.72)
+  if(mag)p.yaw+=angle(look+Math.atan2(-turn,gas)-p.yaw)*(1-Math.exp(-18*dt))
+  dx=-Math.sin(p.yaw)*p.v*dt;dz=-Math.cos(p.yaw)*p.v*dt
+ }
+ const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.14)),r=p.riding?.64:.27
+ for(let i=0;i<steps;i++){
+  const x=p.x+dx/steps,z=p.z+dz/steps
+  if(blocked(x,z,r)){
+   if(p.riding){p.v=0;return}
+   if(!blocked(x,p.z,r))p.x=x
+   else if(!blocked(p.x,z,r))p.z=z
+  }else{p.x=x;p.z=z}
+  p.roll+=p.v*dt/steps
+ }
+}

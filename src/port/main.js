@@ -96,7 +96,7 @@ async function boot(){
   panel('Dấu son trên bến',`<p>Đi thuyền, tìm lời giải cho vụ án dấu giả hoặc tự do buôn bán. Câu chuyện và địa hình là hư cấu, lấy cảm hứng từ thương cảng Hội An thế kỷ XVII.</p>
   <p class="help">WASD đi hoặc lái thuyền · Shift chạy · Space lướt · Rê chuột nhìn quanh · L khóa chuột · C nhìn theo nhân vật · E tương tác · J hoặc chuột trái chém · K hoặc chuột phải đỡ · M bản đồ.</p>
   <p class="help">Lên và xuống thuyền ở cuối cầu gỗ. Nhấn T trên sông để đua qua 6 vòng vàng. Lướt né hoặc canh chữ “Đỡ ngay” để phản đòn. Chạy khuất tầm mắt lính để cắt đuôi. Ngã xuống vẫn giữ tiến độ và hàng hóa.</p>`,
-  action('close','Tiếp tục')+action('map','Bản đồ')+action('quality','Đồ họa · '+(low?'Nhẹ':'Cao'))+action('full','Toàn màn hình')+action('reset','Chơi lại')+(link?'<a href="./tu-phuc/">Đêm Tư Phúc</a><a href="./an-oan/">Án oan 1328</a>':''),'Sử Việt · Hội An')
+  action('close','Tiếp tục')+action('map','Bản đồ')+action('quality','Đồ họa · '+(low?'Nhẹ':'Cao'))+action('full','Toàn màn hình')+action('reset','Chơi lại')+'<a href="'+(link?'./2000/':'./Hoi-An-2000.html')+'">Hội An 2000</a>'+(link?'<a href="./tu-phuc/">Đêm Tư Phúc</a><a href="./an-oan/">Án oan 1328</a>':''),'Sử Việt · Hội An')
  }
  function map(){
   show('map')

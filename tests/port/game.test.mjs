@@ -1,3 +1,4 @@
+import {drive,mount,start,blocked,stops} from '../../src/film/drive.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {waiting,rescue,drift,survivor,rescueTime,player,blank,deliver,restore,board,solid,nearby,beginRace,checkRace,move,trade,battle,tick,slash,guard,alarm} from '../../src/port/game.js'
@@ -141,4 +142,31 @@ test('Wanted level caps at three, combat can parry or dodge, a boat breaks pursu
   for(let n=0;n<100;n++)tick(f,p,n*.075,.075,false)
   assert.equal(f.heat,0)
  }
+})
+
+test('The 2000 waterfront allows travel between stops and blocks walls, quay edges and poles',()=>{
+ const p=start()
+ for(const q of stops)assert.ok(!blocked(q.x,q.z,.64))
+ for(let x=-23;x<=33.5;x+=.2){
+  assert.ok(!blocked(x,3.43,.64))
+  assert.ok(!blocked(x,-18,.64))
+ }
+ for(let z=3.43;z>=-18;z-=.2)assert.ok(!blocked(33.5,z,.64))
+ assert.ok(blocked(10,6.03)&&blocked(21,-9)&&blocked(0,9))
+ for(let i=0;i<500;i++)drive(p,1,0,false,p.yaw,.07)
+ assert.ok(p.x>53&&p.x<56&&p.v===0)
+})
+test('The rider must stop before dismounting and walk back to the parked bike',()=>{
+ const p=start()
+ for(let i=0;i<40;i++)drive(p,1,0,false,p.yaw,.05)
+ assert.equal(mount(p),false)
+ for(let i=0;i<25;i++)drive(p,0,0,true,p.yaw,.05)
+ assert.ok(mount(p));const original=p.park
+ assert.ok(!p.riding)
+ for(let i=0;i<30;i++)drive(p,1,0,false,p.yaw,.05)
+ assert.equal(mount(p),false)
+ p.x=original.x
+ assert.ok(mount(p))
+ assert.equal(p.x,original.x)
+ assert.ok(p.riding&&p.park===null)
 })

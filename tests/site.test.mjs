@@ -41,6 +41,7 @@ test('Documentation links resolve to the shipped game files, footage and notes',
 })
 
 const editions = [
+  ['/2000/', 'Hoi-An-2000.html', 'Hội An 2000 · Cuộn phim cuối', '../'],
   ['/', 'Hoi-An.html', 'Hội An · Dấu son trên bến', './tu-phuc/'],
   ['/tu-phuc/', 'Su-Viet-3D.html', 'Đêm Tư Phúc', '../an-oan/'],
   ['/an-oan/', 'Su-Viet.html', 'Án oan năm 1328', '../tu-phuc/']
@@ -68,6 +69,7 @@ test('The preview serves both releases without exposing source or local files',a
     assert.equal(response.status,200)
     assert.ok((await response.text())===readFileSync('dist'+path+'index.html','utf8'))
   }
+  assert.equal((await fetch(base+'/2000',{redirect:'manual'})).status,308)
   assert.equal((await fetch(base+'/an-oan',{redirect:'manual'})).status,308)
   for(const path of ['/.git/config','/.env','/src/3d/main.js','/art/TuPhuc.blend','/other']){
     assert.equal((await fetch(base+path)).status,404)

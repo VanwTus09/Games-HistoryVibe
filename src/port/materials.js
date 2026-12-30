@@ -33,6 +33,7 @@ function scanned(id,meters,roughness,bump){
 export function surfaces(){
  return {
   planks:scanned('weathered_brown_planks',3.3,.77,.68),
+  asphalt:ASSETS.film?scanned('asphalt_02',5.8,.79,.27):null,
   street:scanned('cobblestone_floor_03',4.2,.79,.78),
   tile:scanned('clay_roof_tiles_02',3.65,.85,.92),
   wall:scanned('yellow_plaster',5,.98,.6)
@@ -44,7 +45,7 @@ export function weather(scene){
  }))
  sky.scale.x=-1;sky.rotation.y=1.15
  scene.add(sky)
- const key=new T.DirectionalLight(0xffdfb9,3.33)
+ const key=new T.DirectionalLight(ASSETS.film?0xffdfb8:0xffdfb9,ASSETS.film?3.83:3.33)
  key.castShadow=true;key.shadow.mapSize.set(2048,2048)
  Object.assign(key.shadow.camera,{left:-31,right:31,top:31,bottom:-31,near:1,far:164})
  key.shadow.normalBias=.021;key.shadow.bias=-.00018;key.shadow.radius=2
@@ -90,15 +91,15 @@ export function weather(scene){
  })
  water.rotation.x=-Math.PI/2;water.position.set(0,-.57,30);scene.add(water)
  const reflect=water.onBeforeRender
- let last=-10,time=0
+ let last=-10,time=0,previousEye
  water.onBeforeRender=function(renderer,...args){
-  if(time-last>(renderer.shadowMap.enabled?.064:.16)){
-   last=time;reflect.call(this,renderer,...args)
+  if(args[1]!==previousEye||time-last>(renderer.shadowMap.enabled?.064:.16)){
+   last=time;previousEye=args[1];reflect.call(this,renderer,...args)
   }
  }
  return (p,t)=>{
   time=t
-  key.target.position.set(p.x,0,p.z);key.position.set(p.x-46,47,p.z+32)
+  key.target.position.set(p.x,0,p.z);key.position.set(p.x-46,ASSETS.film?29:47,p.z+32)
   sky.position.set(p.x,0,p.z)
   water.material.uniforms.time.value=t
  }

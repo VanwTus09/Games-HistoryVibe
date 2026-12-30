@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 
 export function createPreview() {
   const pages = new Map()
-  for (const path of ['/', '/an-oan/', '/tu-phuc/']) {
+  for (const path of ['/', '/2000/', '/an-oan/', '/tu-phuc/']) {
     const file = new URL('../dist' + path + 'index.html', import.meta.url)
     const html = readFileSync(file)
     pages.set(path, html)
@@ -16,6 +16,7 @@ export function createPreview() {
       res.writeHead(405, {Allow:'GET, HEAD'}).end()
       return
     }
+    if (path === '/2000') return res.writeHead(308,{Location:'/2000/'}).end()
     if (path === '/tu-phuc') return res.writeHead(308,{Location:'/tu-phuc/'}).end()
     if (path === '/an-oan') {
       res.writeHead(308, {Location:'/an-oan/'}).end()

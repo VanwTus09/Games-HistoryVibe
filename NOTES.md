@@ -1,4 +1,23 @@
-# Sử Việt · 2.6.0
+# Sử Việt · 2.7.0
+
+## Cuộn phim cuối
+
+Open `/2000/` or the new link in the port pause menu. The standalone page is [Hoi-An-2000.html](play/Hoi-An-2000.html). The old port remains at the web root. Select the era in its pause menu. The build embeds the Blender facades, local road scans and procedural vehicles. It does not use external models or call remote services at runtime.
+
+The [street layout](src/film/street.js), [bike and rider](src/film/rider.js) and [driving rules](src/film/drive.js) share coordinates. The camera follows the rider or orbits with mouse motion and touch. The game renders three predefined views to 960 × 600 JPEGs. Only the album persists under `su-viet.film.1`. Reloading returns the bike to the starting point. The old saves are independent.
+
+Run `npm ci`, `npm run build`, `npm test` and `npm run test:film` with Node 22+ and Chrome. The film tests drive the offline page with actual keyboard and emulated touch input. Set `SITE_URL` to the deployed origin to exercise the public desktop route. For local testing run `npm start` and open `http://127.0.0.1:4173/2000/`.
+
+## Visual research
+
+The date stamp is an artistic choice. The town and story are imagined. The sources below informed the design. Their photographs are not included in the game.
+
+- [Travel Weekly, 5 September 2000](https://www.travelweekly.com/Destinations2001-2007/Preserved-riverside-section-reflects-Hoi-An-s-glory-days) describes the fish boats and quieter streets beyond the market.
+- [Hans-Peter Grumpe's 1990s photographs, Báo Đà Nẵng](https://en.baodanang.vn/hoi-an-in-1990s-rare-moments-captured-by-german-traveller-3333483.html) show narrow roads, bicycles, cables, ageing walls and small signs.
+- [David OMalley, 27 April 2000](https://www.flickr.com/photos/21264033%40N00/6470768229/) shows a striped canopy and carved entrance details.
+- The road uses the 1K diffuse and OpenGL normal maps of [Asphalt 02](https://polyhaven.com/a/asphalt_02), distributed under [CC0](https://polyhaven.com/license). For the other surfaces see [the port credits](public/port/README.md).
+
+## 2.6.0
 
 ## The waterfront
 

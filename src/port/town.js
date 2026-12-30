@@ -163,14 +163,14 @@ export function vessel(scene,junk){
  }
  finish();return root
 }
-export function town(scene,houses){
+export function town(scene,houses,modern){
  let seed=1618
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const pick=list=>list[Math.floor(rnd()*list.length)]
  const {b,rod,piece,lamp,finish}=batch(scene)
  const panel=(kind,c,x,y,z,w,h,d,r=0)=>piece(box,c,x,y,z,w,h,d,r,0,0,false,kind)
  scene.background=new T.Color(0xc4b3a3)
- scene.fog=new T.FogExp2(0xd4b796,.012)
+ scene.fog=new T.FogExp2(modern?0xc5bbad:0xd4b796,modern?.015:.012)
  const skyTick=weather(scene),foliage=canopy(scene,rnd)
  b(stone,0,-.72,-15.5,120,1.36,49)
  for(let i=-40;i<=40;i++)b(pick([stone,0xa0947e,0x797768]),i*1.49,-.39,8.8,1.47,.78,.4)
@@ -187,8 +187,8 @@ export function town(scene,houses){
   const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture}))
   mesh.position.set(x,y,z);scene.add(mesh)
  }
- sign(0,4.78,-9.48,'HỘI AN',3.88,1.03)
- for(const [x,text] of [[-9,'Tơ Lụa'],[9,'Trầm Hương'],[-21,'Trà Quán'],[21,'Gốm Mộc'],[40,'Kho Đông'],[-40,'Bến Tây']]){
+ if(!modern)sign(0,4.78,-9.48,'HỘI AN',3.88,1.03)
+ if(!modern)for(const [x,text] of [[-9,'Tơ Lụa'],[9,'Trầm Hương'],[-21,'Trà Quán'],[21,'Gốm Mộc'],[40,'Kho Đông'],[-40,'Bến Tây']]){
   sign(x,2.483,-4.26,text,1.85,.433,x<0?'#613627':'#1b4142')
  }
  function roof(x,y,z,w,d,c){
@@ -209,6 +209,7 @@ export function town(scene,houses){
   sites.push({x,z,h,type,tint:pick([0xffedcc,0xffecd9,0xfff9e4,0xffe9c0,0xfffbec])})
   const side=x>0?1:-1
   for(const k of [-1,1]){
+   if(modern&&x%3===0)continue
    const a=x+2.42*k,f=z+4.54
    rod(timber,[a,2.98*h,f],[a,2.57,f],.013)
    lamp(a,2.227,f,1.03,pick([0xdf311e,0xe79434,0xd03524]))
@@ -248,6 +249,11 @@ export function town(scene,houses){
   house(x,z,variants[index])
  }
  for(let i=-10;i<=10;i++)sites.push({x:i*6,z:-44,type:i%3?'Tea':'Kiln',h:.97,tint:0xffedcf})
+ if(modern){
+  for(const side of [-1,1]){
+   for(let i=0;i<9;i++)sites.push({x:side*63,z:5-i*6,type:i%3?'Kiln':'Tea',h:.97,tint:0xeddfc9,rotation:-side*pi/2})
+  }
+ }
  shops(scene,houses,scanned,sites)
  for(let j=0;j<3;j++){
   const w=13-j*3
@@ -262,7 +268,7 @@ export function town(scene,houses){
  }
  b(red,0,4.88,-10,10.7,.68,.64)
  roof(0,5.32,-10,11.5,3.95,0x403b3a)
- for(const z of [-33,-23,-13,-3,7]){
+ if(!modern)for(const z of [-33,-23,-13,-3,7]){
   let last
   const cord=(z===-3||z===-23)
   for(let i=-9;i<=9;i++){
@@ -293,7 +299,7 @@ export function town(scene,houses){
  }
  for(const s of [-1,1]){
   // Silk pennants, woven baskets and fruit vendors on both sides of the central pier.
-  for(const x of [5.65,25,46]){
+  if(!modern)for(const x of [5.65,25,46]){
    piece(pole,timber,s*x,2.4,7.7,.056,4.9,.056)
    b(timber,s*x,4.58,7.7,1.24,.069,.075)
    b(s<0?0x9b2618:0x1e6265,s*x,3.35,7.7,.95,2.4,.045)
@@ -301,8 +307,8 @@ export function town(scene,houses){
    piece(pole,gold,s*x,3.35,7.75,.315,.04,.315,pi/2)
    b(red,s*x,3.35,7.8,.31,.31,.032,0,0,pi/4)
   }
-  for(const x of [6.61,13.5,23.6,45]){
-   const z=x===6.61?3.85:1.6
+  for(const x of modern?[13.5,23.6,45]:[6.61,13.5,23.6,45]){
+   const z=modern?-2:x===6.61?3.85:1.6
    piece(pole,timber,s*x,1.36,z,.062,2.86,.062)
    const hue=pick([0xbc5823,0xc39754,0x34716e,0xa63e24])
    piece(awning,hue,s*x,2.52,z,1,1,1)
@@ -347,7 +353,7 @@ export function town(scene,houses){
   }
  }
  for(const [i,{x,z}] of markets.entries()){
-  const y=z-1.38,c=[0xb52521,0x147373,0xb57328][i]
+  const y=modern?(i===2?-22.1:-2.67):z-1.38,c=[0xb52521,0x147373,0xb57328][i]
   for(const s of [-1,1])for(const k of [-1,1])b(timber,x+2*s,1.35,y+.78*k,.1,2.7,.1)
   b(timber,x,.45,y,4.14,.88,1.533)
   b(0x99633b,x,.9,y,4.3,.083,1.676)
@@ -361,8 +367,8 @@ export function town(scene,houses){
   }
  }
  for(let i=0;i<67;i++){
-  const a=i*.43,r=76+rnd()*34
-  piece(hill,pick([0x557b77,0x427376,0x41667a]),Math.cos(a)*r,0,Math.sin(a)*r,17+rnd()*16,6+rnd()*9,17+rnd()*9)
+  const a=i*.43,r=(modern?117:76)+rnd()*34
+  piece(hill,pick([0x557b77,0x427376,0x41667a]),Math.cos(a)*r,0,Math.sin(a)*r,17+rnd()*16,(modern?2:6)+rnd()*9,17+rnd()*9)
  }
  b(0x668457,0,-.86,55,170,2,10)
  for(let i=-15;i<=15;i++){
@@ -374,7 +380,7 @@ export function town(scene,houses){
    b(dark,x+k*1.12,h*.42,z-2.94,1.7,h*.74,.11)
    if(h>5)b(timber,x+k*1.1,h-.71,z-2.97,1.69,.84,.16)
   }
-  if(i%3!==0){
+  if(modern||i%3!==0){
    rod(timber,[x,0,50],[x+.4,4.7,49.8],.173)
    for(const k of [-1,0,1])foliage(x+k,3.74+rnd()*1.65,50)
   }
@@ -393,9 +399,11 @@ export function town(scene,houses){
    }
   }
  }
+ if(modern)modern({b,piece,rod,panel,pole,orb,tree,rnd,sign,jar})
  finish()
  const ships=[]
  for(const [x,z,k] of [[-20,41,1],[27,43,1],[-61,23,1],[61,33,1],[-10,13,0],[14,14,0],[-30,13,0],[31,13,0]]){
+  if(modern&&k)continue
   const s=vessel(scene,k);s.position.set(x,-.57,z);s.rotation.y=1.25+rnd()*.89;s.scale.setScalar(k?4.9:1.6);ships.push(s)
  }
  const boat=vessel(scene,false)
@@ -417,7 +425,7 @@ export function town(scene,houses){
  const foam=new T.MeshBasicMaterial({color:0xfff3d3,transparent:true,opacity:.69,depthWrite:false})
  for(let i=0;i<38;i++)spray.add(new T.Mesh(orb,foam))
  return (p,t,race,speed)=>{
-  spray.visible=p.boat&&speed>0
+  spray.visible=!!p.boat&&speed>0
   if(spray.visible){
    spray.rotation.y=p.yaw;spray.position.set(p.x,-.53,p.z)
    spray.children.forEach((o,i)=>{
@@ -435,7 +443,7 @@ export function town(scene,houses){
   if(race){const v=race.path[race.index];hoop.position.set(v.x,.2,v.z);hoop.rotation.y=Math.atan2(p.x-v.x,p.z-v.z)}
   skyTick(p,t)
   ships.forEach((o,i)=>{o.position.y=-.49+.08*Math.sin(t+i);o.rotation.z=.03*Math.sin(t*1.2+i)})
-  boat.visible=p.boat
+  boat.visible=!!p.boat
   moored.forEach(o=>o.visible=!p.boat||Math.abs(o.position.x-p.x)>5||p.z>24)
   boat.position.set(p.x,-.41+.036*Math.sin(t*3),p.z)
   boat.rotation.y=p.boat?p.yaw:-pi/2;boat.rotation.z=.046*Math.sin(t*2.6)

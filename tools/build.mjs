@@ -37,15 +37,18 @@ function storyAssets() {
 }
 
 function templeAssets(game='3d') {
-  const file = gzipSync(readFileSync('public/models/TuPhuc.glb'), {level:9}).toString('base64')
-  const shops = game==='port' ? gzipSync(readFileSync('public/models/HoiAn.glb'), {level:9}).toString('base64') : undefined
-  const surfaces = game==='port' ? Object.fromEntries(readdirSync('public/port').filter(name=>name.endsWith('.jpg')).sort().map(name=>[name,inline('public/port/'+name,'image/jpeg')])) : undefined
-  return 'const ASSETS=' + JSON.stringify({file, icons:iconsFor(game), logo, music, surfaces, shops}) + ';\n'
+  const film=game==='film'
+  const port=film||game==='port'
+  const file = film ? undefined : gzipSync(readFileSync('public/models/TuPhuc.glb'), {level:9}).toString('base64')
+  const shops = port ? gzipSync(readFileSync('public/models/HoiAn.glb'), {level:9}).toString('base64') : undefined
+  const surfaces = port ? Object.fromEntries(readdirSync('public/port').filter(name=>name.endsWith('.jpg')).sort().map(name=>[name,inline('public/port/'+name,'image/jpeg')])) : undefined
+  if(film)for(const name of readdirSync('public/film').filter(n=>n.endsWith('.jpg')).sort())surfaces[name]=inline('public/film/'+name,'image/jpeg')
+  return 'const ASSETS=' + JSON.stringify(film ? {surfaces,shops,film:true} : {file, icons:iconsFor(game), logo, music, surfaces, shops}) + ';\n'
 }
 
-for (const dir of ['play', 'dist/an-oan', 'dist/tu-phuc']) mkdirSync(dir, {recursive:true})
-for (const game of ['3d', '2d', 'port']) {
-  const port = game === 'port', temple = game === '3d'
+for (const dir of ['play', 'dist/2000', 'dist/an-oan', 'dist/tu-phuc']) mkdirSync(dir, {recursive:true})
+for (const game of ['3d', '2d', 'port', 'film']) {
+  const film=game==='film', port = game === 'port'||film, temple = game === '3d'
   const src = 'src/' + game + '/'
   const bundled = await build({
     entryPoints:[src + 'main.js'], bundle:true, write:false, target:'es2021', minify:true
@@ -53,20 +56,20 @@ for (const game of ['3d', '2d', 'port']) {
   const notices = [iconsRoot, ...fonts]
   if (temple || port) notices.push('node_modules/three/')
   const values = {
-    title: port ? 'Hội An · Dấu son trên bến' : temple ? 'Đêm Tư Phúc' : 'Án oan năm 1328',
-    description: port ? 'Tự do buôn bán, cầm lái và phá án ở thương cảng Hội An thế kỷ XVII.' : temple ? 'Lẻn qua sân chùa, thu thập ba ấn đồng và đưa mật thư ra cổng Nam trong một đêm thời Trần.'
+    title: film ? 'Hội An 2000 · Cuộn phim cuối' : port ? 'Hội An · Dấu son trên bến' : temple ? 'Đêm Tư Phúc' : 'Án oan năm 1328',
+    description: film ? 'Lái xe qua phố Hội, xuống bến và chụp ba tấm ảnh cuối của cuộn phim.' : port ? 'Tự do buôn bán, cầm lái và phá án ở thương cảng Hội An thế kỷ XVII.' : temple ? 'Lẻn qua sân chùa, thu thập ba ấn đồng và đưa mật thư ra cổng Nam trong một đêm thời Trần.'
       : 'Điều tra vụ án Trần Quốc Chẩn, đối chiếu lời khai và khám phá bảy kết cục.',
     logo,
     style: typefaces(temple ? [400,600] : [400,600,700]) + (port ? read(src+'port.css') : temple ? read(src+'style.css')+read(src+'battle.css') : read(src+'game.css')),
     body: port ? '<div id="load">Đang mở bến Hội An…</div>' : temple ? '<div id="loading">Đang mở cổng Tư Phúc…</div>'
       : '<main id="game"></main><dialog id="layer"></dialog><div role="status" id="notice"></div>',
-    script: (port ? templeAssets('port') : temple ? templeAssets() : storyAssets()) + bundled.outputFiles[0].text.replaceAll('</script','<\\/script'),
+    script: (port ? templeAssets(game) : temple ? templeAssets() : storyAssets()) + bundled.outputFiles[0].text.replaceAll('</script','<\\/script'),
     notices: notices.map(dir => read(dir + 'LICENSE')).join('\n').replaceAll('--','- -')
   }
-  const offline = port ? 'play/Hoi-An.html' : temple ? 'play/Su-Viet-3D.html' : 'play/Su-Viet.html'
-  const online = port ? 'dist/index.html' : temple ? 'dist/tu-phuc/index.html' : 'dist/an-oan/index.html'
+  const offline = film ? 'play/Hoi-An-2000.html' : port ? 'play/Hoi-An.html' : temple ? 'play/Su-Viet-3D.html' : 'play/Su-Viet.html'
+  const online = film ? 'dist/2000/index.html' : port ? 'dist/index.html' : temple ? 'dist/tu-phuc/index.html' : 'dist/an-oan/index.html'
   for (const path of [offline, online]) {
-    values.alternate = path === offline ? '' : '<link rel="alternate" href="' + (port ? './tu-phuc/' : temple ? '../an-oan/' : '../tu-phuc/') + '">'
+    values.alternate = path === offline ? '' : '<link rel="alternate" href="' + (film ? '../' : port ? './tu-phuc/' : temple ? '../an-oan/' : '../tu-phuc/') + '">'
     const html = layout.replace(/\{\{(\w+)\}\}/g, (_, key) => {
       if (!Object.hasOwn(values, key)) throw Error('Missing template field ' + key)
       return values[key]

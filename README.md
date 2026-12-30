@@ -1,5 +1,17 @@
 # Sử Việt · Hội An
 
+## Hội An 2000 · Cuộn phim cuối
+
+[**Play the new episode**](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/2000/) · [Offline game](play/Hoi-An-2000.html) · [Mobile screenshot](media/film/portrait.jpg) · [Source](src/film/)
+
+[![Riding along the river in Hội An](media/film/river.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/2000/)
+
+You leave town tomorrow. Your father's camera has three exposures left. Ride along the river, explore the tailor's lane and take the last photograph before leaving. The town is fictional and inspired by the turn of the millennium.
+
+Use **W/S** for throttle and reverse, **A/D** to turn and **Space** to brake. Stop near each yellow marker and press **F** to capture a preset view. Press **P** to inspect or download prints, **M** for a map, **E** to dismount or get back on the bike, **C** to centre the camera and **R** to return to the quay. Move the mouse or swipe to look around. Touch devices have a steering stick and dedicated controls.
+
+## Seventeenth-century Hội An
+
 **[Play Hội An](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)** · [Standalone HTML](play/Hoi-An.html) · [Port source](src/port/) · [Development notes](NOTES.md)
 
 [![A row of ochre shophouses in the opening shot](media/port/facades.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
