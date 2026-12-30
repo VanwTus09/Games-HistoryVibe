@@ -1,0 +1,9 @@
+[
+  {"name":"dawn","start":[0,1],"seal":true,"sites":{"pier":1,"gate":0,"temple":0},"care":1,"pair":"plum+ferry","question":1,"verdict":"release"},
+  {"name":"clear","start":[0,1],"sites":{"temple":0,"manor":1,"gate":0},"care":0,"pair":"claim+prayer","question":2,"verdict":"release"},
+  {"name":"exile","start":[1,0],"sites":{"archives":0,"manor":0,"gate":1},"care":0,"pair":"tutor+list","question":1,"verdict":"hide"},
+  {"name":"divided","start":[1,0],"sites":{"manor":0,"pier":0,"gate":0},"care":0,"pair":"guard+tally","question":1,"verdict":"release"},
+  {"name":"late","start":[0,0],"sites":{"manor":0,"pier":0,"gate":1},"care":2,"pair":"knot+tally","question":1,"verdict":"pardon"},
+  {"name":"silence","start":[0,1],"sites":{"gate":1,"archives":1,"pier":1},"care":1,"pair":"claim+edit","question":0,"verdict":"convict"},
+  {"name":"wait","start":[1,1],"sites":{"temple":1,"gate":1,"archives":1},"care":1,"pair":"ship+command","question":0,"verdict":"retry"}
+]

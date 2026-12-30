@@ -1,0 +1,11 @@
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+# The release HTML embeds these CSS bytes verbatim.
+*.css -text whitespace=cr-at-eol
+*.txt text eol=lf
+*.md text eol=lf
+*.html -text -diff linguist-generated=true
+*.webp binary
+*.mp3 binary
+*.jpg binary

@@ -1,0 +1,90 @@
+{
+  "version": "1.0.0",
+  "browser": "159.0.4402.78",
+  "node": "v22.23.2",
+  "offline": true,
+  "sha256": "c8558f7e7c0bbdfc586d32f71ec9c22e617d26d7232a4d50d8abca9066005f9f",
+  "paths": [
+    "dawn",
+    "clear",
+    "exile",
+    "divided",
+    "late",
+    "silence",
+    "wait"
+  ],
+  "screens": [],
+  "layout": [
+    [
+      320,
+      568
+    ],
+    [
+      375,
+      667
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      720,
+      1000
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1280,
+      640
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      640,
+      360
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      800,
+      600
+    ],
+    [
+      600,
+      650
+    ],
+    [
+      340,
+      640
+    ],
+    [
+      430,
+      932
+    ]
+  ],
+  "at": "2026-12-29T17:04:19.544Z",
+  "checked": [
+    "all endings",
+    "resume",
+    "export",
+    "valid and invalid import",
+    "restore",
+    "rewind",
+    "seal",
+    "history",
+    "quiz",
+    "archive",
+    "mobile touch",
+    "no external requests"
+  ]
+}
