@@ -23,6 +23,8 @@ try {
   const first=await page.goto(root+'/')
   assert.equal(first.status(),200)
   await ready()
+  await page.locator('#cin-skip').click()
+  await page.waitForSelector('#opening',{state:'hidden'})
   await page.keyboard.press('w')
   await page.keyboard.press('Escape')
   await page.locator('a.edition').click()
@@ -36,6 +38,7 @@ try {
   assert.ok(rect && rect.x>=0 && rect.x+rect.width<=391)
   await link.click()
   await ready()
+  assert.equal(await page.locator('#opening').isVisible(),false)
   const fallback=await browser.newPage()
   await fallback.addInitScript(()=>{
     const get=HTMLCanvasElement.prototype.getContext

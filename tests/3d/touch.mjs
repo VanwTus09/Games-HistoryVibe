@@ -10,6 +10,8 @@ try {
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto(pathToFileURL('play/Su-Viet-3D.html').href+'#test')
  await page.waitForFunction(()=>window.observe)
+ await page.locator('#cin-skip').tap()
+ await page.waitForSelector('#opening',{state:'hidden'})
  const cdp=await page.context().newCDPSession(page)
  const event=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
  const snapshot=()=>page.evaluate(()=>observe())

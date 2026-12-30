@@ -1,6 +1,6 @@
 {
   "name": "games-historyvibe",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
@@ -9,7 +9,9 @@
     "start": "node server/serve.mjs",
     "dev": "npm run build && npm start",
     "test": "node --test tests/2d/game.test.mjs tests/3d/logic.mjs tests/site.test.mjs",
-    "test:browser": "node tests/2d/browser.mjs && node tests/3d/touch.mjs && node tests/3d/browser.mjs",
+    "test:browser": "node tests/2d/browser.mjs && node tests/3d/opening.mjs && node tests/3d/touch.mjs && node tests/3d/browser.mjs",
+    "test:opening": "node tests/3d/opening.mjs",
+    "film:opening": "node tools/demo.mjs --opening",
     "test:site": "node tests/site-browser.mjs",
     "film": "node tools/demo.mjs",
     "check": "npm run build && npm test && npm run test:site && npm run test:browser"

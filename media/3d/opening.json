@@ -1,0 +1,11 @@
+{
+  "browser": "159.0.8154.113",
+  "offline": true,
+  "passed": [
+    "city, logo, temple, handoff with frozen mission",
+    "move, pause, replay and skip without position or save changes",
+    "same tab return and reduced motion",
+    "resume and explicit replay with a checkpoint"
+  ],
+  "sha256": "b41519835d0bc3a794a8126964c02dcf87d8ed777a5bfbf5103e2f1da1940433"
+}

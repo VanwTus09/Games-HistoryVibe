@@ -8,7 +8,7 @@ const angle=a=>Math.atan2(Math.sin(a),Math.cos(a))
 const button=(k,name,id)=>`<button data-act="${id}" title="${name}" aria-label="${name}">${icon(k)}</button>`
 const format=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
 const ico=(r,cls='')=>`<span class="sigil ${cls}" style="--tint:${r.color||'#ffd078'}">${icon(r.symbol)}</span>`
-export function play({scene,camera,hero,canvas,low,quality}){
+export function play({scene,camera,hero,canvas,low,quality,replay}){
   const root=document.createElement('div')
   root.id='hud'
   document.body.append(root)
@@ -117,6 +117,9 @@ export function play({scene,camera,hero,canvas,low,quality}){
       <div class="row">${back}${action('Cách chơi','pause')}</div>`
     if(page==='confirm')content=`<h1>Chơi lại từ đầu?</h1><p>Bạn sẽ mất tiến độ của nhiệm vụ này.</p><div class="row">${back}${action('Chơi lại','reset')}</div>`
     if(page==='won')content=`<small>Nhiệm vụ hoàn thành · Kết cục giả định</small><h1>Kịp trước canh tàn</h1><p>Bạn vượt qua cổng Nam, mang theo lá thư xin đối chất của Quốc Chẩn. Triều đình sẽ nhận được lời kêu oan trước buổi chầu.</p><p class="summary">3 ấn đồng　·　${format(s.time)}　·　Bị bắt ${s.caught} lần</p>${history}<div class="row">${action('Chơi lại','reset','red')}${action('Tự do khám phá','roam')}</div>`
+    if(page==='pause'||page==='won'){
+      content+=`<div class="row">${action('Xem lại mở đầu','film')}</div>`
+    }
     const other=document.querySelector('link[rel=alternate]')
     if(other&&(page==='pause'||page==='won')){
       content+=`<a class="edition" href="${other.href}">Chơi bản 2D · Án oan năm 1328</a>`
@@ -171,6 +174,7 @@ export function play({scene,camera,hero,canvas,low,quality}){
   }
   function action(act){
     switch(act){
+      case 'film':replay();break
       case 'prev':case 'next':
         active=(active+(act==='next'?1:2))%3;lockUI();break
       case 'rotate':
@@ -402,5 +406,5 @@ export function play({scene,camera,hero,canvas,low,quality}){
   else modal('play')
   // Expose read-only snapshots solely for local reproducible browser checks.
   if(location.hash==='#test')window.observe=()=>({player:{...player},yaw,pitch,s:structuredClone(s),mode,warn,clock,distance,hit,door})
-  return {update}
+  return {update,audioOn,hasProgress:()=>!!(s.mask||s.time||s.caught)}
 }

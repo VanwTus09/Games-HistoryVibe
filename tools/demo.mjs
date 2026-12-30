@@ -25,7 +25,9 @@ try{
   await p.goto(pathToFileURL('play/Su-Viet-3D.html').href+'#test')
   await p.waitForFunction(()=>document.body.dataset.loaded==='yes',null,{polling:100})
   await p.evaluate(()=>document.fonts.ready.then(()=>true))
-  const file='media/Gameplay.mp4'
+  const opening=process.argv.includes('--opening')
+  if(!opening)await p.keyboard.press('Space')
+  const file=opening?'media/Thang-Long.mp4':'media/Gameplay.mp4'
   encoder=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','24','-vcodec','mjpeg','-i','pipe:0','-an','-vf','format=yuv420p','-vcodec','libx264','-preset','veryfast','-threads','3','-crf','17','-movflags','+faststart',file],{windowsHide:true,stdio:['pipe','ignore','inherit']})
   const closed=once(encoder,'close')
   let count=0
@@ -42,21 +44,32 @@ try{
     console.log(count,state.player.x.toFixed(2),state.player.z.toFixed(2),state.s.mask,state.s.caught)
     return state
   }
-  await run(24)
-  await run(54,'Shift','w')
-  await run(5,'w')
-  await p.keyboard.press('e')
-  assert.equal((await run(19)).s.mask,1)
-  await run(16,'w')
-  await run(20,'q')
-  await run(9,'Shift','w')
-  await run(41,'Shift','w','Space')
-  await run(20,'r')
-  await run(33,'Shift','w')
-  await p.keyboard.press('e')
-  assert.equal((await run(22)).s.mask,3)
-  await run(20,'r')
-  await run(29)
+  if(opening){
+    await run(24)
+    await p.screenshot({path:'media/3d/thang-long.jpg',quality:94})
+    await run(94)
+    await p.screenshot({path:'media/3d/su-viet.jpg',quality:94})
+    const landing=await run(164)
+    assert.equal(landing.player.z,20.5)
+    assert.equal(await p.locator('#opening').isVisible(),false)
+    await run(30,'w')
+  }else{
+    await run(24)
+    await run(54,'Shift','w')
+    await run(5,'w')
+    await p.keyboard.press('e')
+    assert.equal((await run(19)).s.mask,1)
+    await run(16,'w')
+    await run(20,'q')
+    await run(9,'Shift','w')
+    await run(41,'Shift','w','Space')
+    await run(20,'r')
+    await run(33,'Shift','w')
+    await p.keyboard.press('e')
+    assert.equal((await run(22)).s.mask,3)
+    await run(20,'r')
+    await run(29)
+  }
   encoder.stdin.end()
   const [code]=await closed
   assert.equal(code,0)

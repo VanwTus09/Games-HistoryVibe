@@ -4,6 +4,7 @@ import {buildWorld} from './world.js'
 import {actor,createRelic} from './actors.js'
 import {relics} from './logic.js'
 import {play} from './play.js'
+import {createOpening} from './opening.js'
 async function boot(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,innerWidth/innerHeight,.055,195)
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false})
@@ -33,15 +34,17 @@ async function boot(){
   }
   resize()
   addEventListener('resize',resize)
-  const game=play({scene,camera,hero,canvas:renderer.domElement,low,quality:v=>{low=v;world.quality(v);resize()}})
+  const game=play({scene,camera,hero,canvas:renderer.domElement,low,replay:()=>opening.start(true),quality:v=>{low=v;world.quality(v);resize()}})
+  const opening=createOpening(renderer,game,()=>low)
   let then=performance.now(),timer=0
   const left=find('LeftGate'),right=find('RightGate')
   function loop(now){
-    if(timer&&['pause','log','confirm','won'].includes(document.body.dataset.mode)&&now-then<100){
+    if(timer&&!opening.running&&['pause','log','confirm','won'].includes(document.body.dataset.mode)&&now-then<100){
       requestAnimationFrame(loop)
       return
     }
-    const dt=Math.max(0,Math.min(.08,(now-then)*.001));then=now
+    const elapsed=Math.max(0,Math.min(.16,(now-then)*.001));then=now
+    const dt=opening.running?0:Math.min(.08,elapsed)
     const {player,speed,clock,guards,mask,door,dash,paused,returning}=game.update(dt)
     barrier.visible=returning
     heroTick(player,speed,paused?0:dt,clock,dash)
@@ -49,7 +52,7 @@ async function boot(){
     left.rotation.y=door*1.51;right.rotation.y=-door*1.51
     items.forEach((tick,i)=>tick(clock,mask&(1<<i)))
     world.tick(clock,camera,returning,dt)
-    renderer.render(scene,camera)
+    if(!opening.draw(scene,camera,elapsed))renderer.render(scene,camera)
     if(!timer++){document.querySelector('#loading').remove();document.body.dataset.loaded='yes'}
     requestAnimationFrame(loop)
   }

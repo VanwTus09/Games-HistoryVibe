@@ -1,12 +1,16 @@
 # Sử Việt · Đêm Tư Phúc
 
-**[Chơi 3D trên trình duyệt](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)** · [Chơi truyện 2D](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/an-oan/) · [Chạy trên máy](#chạy-trên-máy) · [Ghi chú phát triển](NOTES.md) · [Hậu trường video](FILMS.md)
+**[Chơi 3D trên trình duyệt](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)** · [Xem mở đầu](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/?intro=1) · [Chơi truyện 2D](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/an-oan/) · [Chạy trên máy](#chạy-trên-máy) · [Ghi chú phát triển](NOTES.md) · [Hậu trường video](FILMS.md)
 
 Trời sắp tối ở chùa Tư Phúc. Ba ấn đồng nằm rải rác hai bên hồ sen. Bạn phải lẻn qua lính tuần, mở cửa chính điện và gặp Trần Quốc Chẩn. Khi bạn trở ra, cây cầu vừa đi qua đã bị chặn.
 
-[![Sứ giả đứng ở đầu cầu đỏ, nhìn về phía chính điện](media/3d/01-bridge.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+[![Logo Sử Việt hiện trên những mái ngói Thăng Long lúc hoàng hôn](media/3d/su-viet.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/?intro=1)
+
+Lần đầu chơi, camera đưa bạn từ bến sông qua cổng thành Thăng Long rồi hạ xuống sau vai sứ giả. Nhấn **Space**, **Esc** hoặc chạm **Bỏ qua** để vào sân chùa ngay. Muốn xem lại, chọn **Xem lại mở đầu** trong menu tạm dừng hoặc ở màn kết.
 
 ## Chuyến đi đầu tiên
+
+[![Sứ giả đứng ở đầu cầu đỏ, nhìn về phía chính điện](media/3d/01-bridge.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
 
 Nhấn **W** để qua cầu. Đến gần ấn đồng đầu tiên rồi nhấn **E**. Qua khỏi chân cầu, nhìn sang hai bên để tìm các thủy đình. Giữ khoảng cách với quầng sáng của lính. Nếu bị bắt, bạn vẫn giữ các ấn đã nhặt.
 
@@ -76,6 +80,6 @@ Mở [localhost cổng 4173](http://127.0.0.1:4173/) để chơi. Lệnh build t
 
 ## Video và tài nguyên
 
-[Xem clip 13 giây](media/Gameplay.mp4) chạy từ cầu đỏ tới thủy đình Tây. [FILMS.md](FILMS.md) ghi lại các góc máy và cách quay lại bằng Chrome, FFmpeg.
+[Xem cảnh bay qua Thăng Long](media/Thang-Long.mp4) hoặc [theo sứ giả đến thủy đình Tây](media/Gameplay.mp4). [FILMS.md](FILMS.md) ghi lại các góc máy và cách quay lại bằng Chrome, FFmpeg.
 
 Game dùng Three.js, Phosphor, Lora và Be Vietnam Pro. Các bản HTML chứa thông báo giấy phép của thư viện được sử dụng. Xem [ghi chú tài nguyên](NOTES.md#nguồn-tài-nguyên) và [giấy phép Three.js](THREE-LICENSE.txt).

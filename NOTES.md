@@ -1,6 +1,12 @@
-# Ghi chú phát triển · Sử Việt 2.1.0
+# Ghi chú phát triển · Sử Việt 2.2.0
 
 [Trang dự án](README.md) · [Cảnh Blender](art/README.md) · [Quay gameplay](FILMS.md) · [Chơi trên web](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+
+## Bản 2.2.0
+
+- [Đoạn mở đầu](FILMS.md) kéo dài 11,2 giây. [Kinh thành](src/3d/capital.js) dùng các mô hình lặp lại cho nhà cửa, cây và mái cong. Sau cảnh bay, trò chơi giải phóng tài nguyên đồ họa của kinh thành.
+- Trò chơi tự chiếu một lần mỗi phiên tab khi chưa có tiến độ và thiết bị không bật chế độ giảm chuyển động. Khóa `su-viet.opening.v1` trong `sessionStorage` ghi nhận đã xem hoặc bỏ qua. Truy cập [đường dẫn xem lại](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/?intro=1) để chủ động xem dù đã có bản lưu.
+- Lúc chiếu, thời gian nhiệm vụ và vị trí lính gác được giữ nguyên. Xem lại từ menu trả bạn về chính menu vừa mở. Thử với `npm run test:opening`. Xem [kết quả Chrome](media/3d/opening.json).
 
 ## Bản 2.1.0
 
@@ -42,6 +48,7 @@ Từ một bản sao mới, cài Node.js 22 và npm 10. Lần đầu cần mạn
 | `npm run test:browser` | Mở hai tệp ngoại tuyến trong Chrome, chạy thử cảm ứng và ghi lại kết quả trong `media/`. |
 | `npm run check` | Dựng lại, chạy tất cả các kiểm tra trên, tự đóng trình duyệt. |
 | `npm run film` | Dựng lại [video](media/Gameplay.mp4) bằng Chrome và FFmpeg. |
+| `npm run film:opening` | Ghi lại [mở đầu](media/Thang-Long.mp4) và bước đi đầu tiên. |
 
 Để thử trên Edge trong một phiên PowerShell riêng, chạy từ gốc repo sau khi dựng xong.
 

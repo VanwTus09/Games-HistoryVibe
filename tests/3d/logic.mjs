@@ -1,6 +1,22 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {landing,flight,duration} from '../../src/3d/opening.js'
+
+test('The opening stays above the gatehouse and lands under the eaves without clipping',()=>{
+  for(let i=0;i<=1200;i++){
+    const t=duration*i/1200
+    const aerial=flight(t,16/9)
+    if(Math.abs(aerial.z-21)<6)assert.ok(aerial.y>23)
+    const offset=landing(t)
+    // Respawn is on level ground, 4.44 m from the camera.
+    const z=20.5+4.44*Math.cos(.136)+offset.z
+    const y=1.7+4.44*Math.sin(.136)+offset.y
+    if(z>=22.35)assert.ok(y<4.62,'clearance below roof')
+    if(z>=24.03)assert.ok(y<3.78,'clearance below crossbeam')
+  }
+  assert.ok(Object.values(landing(duration)).every(v=>v===0))
+})
 import {fresh,restore,move,dist,valid,patrol,visible,take,unlock,gate,exit,end,relics,near,height} from '../../src/3d/logic.js'
 test('Blender file and real glTF joint hierarchy',()=>{
   assert.ok(readFileSync('art/TuPhuc.blend').length>100000)
