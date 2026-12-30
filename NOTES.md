@@ -1,4 +1,14 @@
-# Ghi chú phát triển · Sử Việt 2.3.0
+# Sử Việt · 2.4.0
+
+## Hội An
+
+- The web root starts [Hội An](play/Hoi-An.html). The previous 3D quest lives at `/tu-phuc/` and the court story stays at `/an-oan/`. The old `/?intro=1` shortcut forwards to Thăng Long.
+- [Game rules](src/port/game.js) handle navigation, combat, trading, the boat race and the two outcomes. [Town geometry](src/port/town.js) uses instanced meshes and a procedural river. The player and patrols use the existing Blender rigs.
+- `su-viet.hoian.1` stores story progress, ending, inventory and cash locally. Resume at the central pier. Patrols, boat position and race time reset on reload. The menu restart clears only this chapter.
+- Run `npm ci`, `npm run build`, `npm test` and `npm run test:port` with Node 22 and Chrome. The port browser test drives the paid route. In PowerShell run `$env:PORT_ROUTE='steal'` and `node tests/port/browser.mjs` to test the timed race and stolen ledger. Clear the variable after testing. `SITE_URL` optionally selects a deployed host.
+- All three pages run locally through `npm start`. Copy the complete `dist/` hierarchy to static hosting. Use `tools/site-static.mjs` only with a separate Sites checkout.
+
+## Earlier releases
 
 [Trang dự án](README.md) · [Cảnh Blender](art/README.md) · [Quay gameplay](FILMS.md) · [Chơi trên web](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
 
@@ -48,7 +58,7 @@ Từ một bản sao mới, cài Node.js 22 và npm 10. Lần đầu cần mạn
 | Lệnh | Kết quả |
 | --- | --- |
 | `npm ci` | Cài các gói đã khóa trong [package-lock.json](package-lock.json). |
-| `npm run build` | Ghi lại hai bản ở `play/` và hai trang ở `dist/`. |
+| `npm run build` | Build all three standalone files and their web pages. |
 | `npm test` | Kiểm tra cốt truyện, dữ liệu lưu, mô hình, va chạm, lính gác, lối ra, trang tĩnh và phạm vi phục vụ của máy chủ. Chạy sau build. |
 | `npm start` | Mở máy chủ tại `http://127.0.0.1:4173/`. Dừng bằng Ctrl+C. Chạy lại sau mỗi lần dựng. |
 | `npm run test:site` | Khởi chạy máy chủ tạm, kiểm tra chuyển chế độ, giao diện di động và truyện khi không có WebGL. |
@@ -70,16 +80,18 @@ node tests/3d/browser.mjs
 
 ### Đưa lên web
 
-[tools/build.mjs](tools/build.mjs) điền tiêu đề, CSS, tài nguyên và mã JavaScript vào [index.html](index.html). Hai trang web có thêm thẻ khai báo đường dẫn sang chế độ còn lại. Chỉ phục vụ **nội dung của `dist/`** từ gốc tên miền. Phải giữ cấu trúc thư mục để `/an-oan/` mở đúng trang con.
+[tools/build.mjs](tools/build.mjs) điền tiêu đề, CSS, tài nguyên và mã JavaScript vào [index.html](index.html). Ba trang web có thêm thẻ khai báo đường dẫn sang chế độ còn lại. Chỉ phục vụ **nội dung của `dist/`** từ gốc tên miền. Phải giữ cấu trúc thư mục để `/an-oan/` mở đúng trang con.
 
 ```text
 dist/
 ├── index.html
+├── tu-phuc/
+│   └── index.html
 └── an-oan/
     └── index.html
 ```
 
-Bản đang chạy dùng ChatGPT Sites. [tools/site-static.mjs](tools/site-static.mjs) nhận đường dẫn đến một thư mục Sites riêng đã có cấu hình `.openai/hosting.json` với `static.directory` là `dist`. Script chép hai trang và so sánh từng byte. Thao tác lưu phiên bản, xuất bản và quản lý quyền truy cập thực hiện trong Sites. Đẩy GitHub không tự cập nhật bản đang chơi.
+Bản đang chạy dùng ChatGPT Sites. [tools/site-static.mjs](tools/site-static.mjs) nhận đường dẫn đến một thư mục Sites riêng đã có cấu hình `.openai/hosting.json` với `static.directory` là `dist`. Script chép ba trang và so sánh từng byte. Thao tác lưu phiên bản, xuất bản và quản lý quyền truy cập thực hiện trong Sites. Đẩy GitHub không tự cập nhật bản đang chơi.
 
 Để thử bản công khai, mở PowerShell từ gốc repo đã cài phụ thuộc.
 

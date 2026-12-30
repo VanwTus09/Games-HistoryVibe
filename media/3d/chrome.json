@@ -1,7 +1,7 @@
 {
   "browser": "159.0.8154.113",
   "offline": true,
-  "sha256": "947306fd6a19131e8f4922d63f9e3a41c3e2fa0887413318e5fc1d5d8da8c25b",
+  "sha256": "38780ac60da5022137e926c2667b95644d1f8b20e0577c2f35759bce50217a2a",
   "sequence": [
     {
       "name": "01-bridge",

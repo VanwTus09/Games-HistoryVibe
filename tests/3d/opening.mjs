@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const file='play/Su-Viet-3D.html'
-const base=process.env.SITE_URL ? new URL('/',process.env.SITE_URL).href : pathToFileURL(file).href
+const base=process.env.SITE_URL ? new URL('/tu-phuc/',process.env.SITE_URL).href : pathToFileURL(file).href
 const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome'})
 const errors=[]
 const report={browser:browser.version(),offline:!process.env.SITE_URL,passed:[]}

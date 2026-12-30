@@ -17,8 +17,9 @@ test('Documentation links resolve to the shipped game files, footage and notes',
 })
 
 const editions = [
-  ['/', 'Su-Viet-3D.html', 'Đêm Tư Phúc', './an-oan/'],
-  ['/an-oan/', 'Su-Viet.html', 'Án oan năm 1328', '../']
+  ['/', 'Hoi-An.html', 'Hội An · Dấu son trên bến', './tu-phuc/'],
+  ['/tu-phuc/', 'Su-Viet-3D.html', 'Đêm Tư Phúc', '../an-oan/'],
+  ['/an-oan/', 'Su-Viet.html', 'Án oan năm 1328', '../tu-phuc/']
 ]
 for (const [path,file,title,target] of editions) {
   test(title+' has the same code and assets online and offline', () => {

@@ -36,35 +36,35 @@ function storyAssets() {
   return 'const media=' + JSON.stringify(media) + ',icons=' + JSON.stringify(iconsFor('2d')) + ';\n'
 }
 
-function templeAssets() {
+function templeAssets(game='3d') {
   const file = gzipSync(readFileSync('public/models/TuPhuc.glb'), {level:9}).toString('base64')
-  return 'const ASSETS=' + JSON.stringify({file, icons:iconsFor('3d'), logo, music}) + ';\n'
+  return 'const ASSETS=' + JSON.stringify({file, icons:iconsFor(game), logo, music}) + ';\n'
 }
 
-for (const dir of ['play', 'dist/an-oan']) mkdirSync(dir, {recursive:true})
-for (const game of ['3d', '2d']) {
-  const temple = game === '3d'
+for (const dir of ['play', 'dist/an-oan', 'dist/tu-phuc']) mkdirSync(dir, {recursive:true})
+for (const game of ['3d', '2d', 'port']) {
+  const port = game === 'port', temple = game === '3d'
   const src = 'src/' + game + '/'
   const bundled = await build({
     entryPoints:[src + 'main.js'], bundle:true, write:false, target:'es2021', minify:true
   })
   const notices = [iconsRoot, ...fonts]
-  if (temple) notices.push('node_modules/three/')
+  if (temple || port) notices.push('node_modules/three/')
   const values = {
-    title: temple ? 'Đêm Tư Phúc' : 'Án oan năm 1328',
-    description: temple ? 'Lẻn qua sân chùa, thu thập ba ấn đồng và đưa mật thư ra cổng Nam trong một đêm thời Trần.'
+    title: port ? 'Hội An · Dấu son trên bến' : temple ? 'Đêm Tư Phúc' : 'Án oan năm 1328',
+    description: port ? 'Tự do buôn bán, cầm lái và phá án ở thương cảng Hội An thế kỷ XVII.' : temple ? 'Lẻn qua sân chùa, thu thập ba ấn đồng và đưa mật thư ra cổng Nam trong một đêm thời Trần.'
       : 'Điều tra vụ án Trần Quốc Chẩn, đối chiếu lời khai và khám phá bảy kết cục.',
     logo,
-    style: typefaces(temple ? [400,600] : [400,600,700]) + (temple ? read(src+'style.css')+read(src+'battle.css') : read(src+'game.css')),
-    body: temple ? '<div id="loading">Đang mở cổng Tư Phúc…</div>'
+    style: typefaces(temple ? [400,600] : [400,600,700]) + (port ? read(src+'port.css') : temple ? read(src+'style.css')+read(src+'battle.css') : read(src+'game.css')),
+    body: port ? '<div id="load">Đang mở bến Hội An…</div>' : temple ? '<div id="loading">Đang mở cổng Tư Phúc…</div>'
       : '<main id="game"></main><dialog id="layer"></dialog><div role="status" id="notice"></div>',
-    script: (temple ? templeAssets() : storyAssets()) + bundled.outputFiles[0].text.replaceAll('</script','<\\/script'),
+    script: (port ? templeAssets('port') : temple ? templeAssets() : storyAssets()) + bundled.outputFiles[0].text.replaceAll('</script','<\\/script'),
     notices: notices.map(dir => read(dir + 'LICENSE')).join('\n').replaceAll('--','- -')
   }
-  const offline = temple ? 'play/Su-Viet-3D.html' : 'play/Su-Viet.html'
-  const online = temple ? 'dist/index.html' : 'dist/an-oan/index.html'
+  const offline = port ? 'play/Hoi-An.html' : temple ? 'play/Su-Viet-3D.html' : 'play/Su-Viet.html'
+  const online = port ? 'dist/index.html' : temple ? 'dist/tu-phuc/index.html' : 'dist/an-oan/index.html'
   for (const path of [offline, online]) {
-    values.alternate = path === offline ? '' : '<link rel="alternate" href="' + (temple ? './an-oan/' : '../') + '">'
+    values.alternate = path === offline ? '' : '<link rel="alternate" href="' + (port ? './tu-phuc/' : temple ? '../an-oan/' : '../tu-phuc/') + '">'
     const html = layout.replace(/\{\{(\w+)\}\}/g, (_, key) => {
       if (!Object.hasOwn(values, key)) throw Error('Missing template field ' + key)
       return values[key]

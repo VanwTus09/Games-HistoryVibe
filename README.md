@@ -1,6 +1,24 @@
-# Sử Việt · Đêm Tư Phúc
+# Sử Việt · Hội An
 
-**[Chơi 3D trên trình duyệt](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)** · [Xem mở đầu](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/?intro=1) · [Chơi truyện 2D](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/an-oan/) · [Chạy trên máy](#chạy-trên-máy) · [Ghi chú phát triển](NOTES.md) · [Hậu trường video](FILMS.md)
+**[Play Hội An](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)** · [Standalone HTML](play/Hoi-An.html) · [Port source](src/port/) · [Development notes](NOTES.md)
+
+[![Arrival at the trading port](media/port/quay.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+
+## Dấu son trên bến
+
+A porter asks you to carry a sealed medicine chest across town. The delivery turns into a hunt for a forged seal. Follow the ledger to the eastern alley, earn a bribe by trading silk, pottery and pepper, or steal it and shake the patrols. Your last delivery determines whose story survives.
+
+Use **WASD** to move or steer, **Shift** to sprint, **Space** to dash, **E** to interact and **M** to check the map. Move the mouse to look around. After the warehouse encounter, **left click / J** attacks and **right click / K** guards. Time a block just before impact to parry. On touch devices, steer with the stick, swipe to look and tap the contextual controls.
+
+[![A boat race on the Thu Bồn](media/port/race.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+
+Walk to the end of any of the three piers and press **E** to board. Sail to another dock, or press **T** for a six-gate race. The yellow dot is your next gate. Aim with the mouse and steer through it before time runs out. Press **Esc** for settings and links to the other chapters.
+
+The port is a fictional interpretation of 17th-century Hội An. The wooden shopfronts, quays and market draw on [UNESCO’s account of Hội An](https://whc.unesco.org/en/list/948/) and [the local heritage centre’s study of the trading port](https://hoianheritage.net/uploads/download/files/ban-tin-2-2021.pdf#page=26). The map, characters, trade prices and events are invented for this game.
+
+## Sử Việt · Đêm Tư Phúc
+
+**[Chơi 3D trên trình duyệt](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/tu-phuc/)** · [Xem mở đầu](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/?intro=1) · [Chơi truyện 2D](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/an-oan/) · [Chạy trên máy](#chạy-trên-máy) · [Ghi chú phát triển](NOTES.md) · [Hậu trường video](FILMS.md)
 
 Trời sắp tối ở chùa Tư Phúc. Ba ấn đồng nằm rải rác hai bên hồ sen. Bạn phải giải ba câu hỏi lịch sử, vượt vòng vây và mở cửa chính điện để gặp Trần Quốc Chẩn. Khi bạn trở ra, cây cầu vừa đi qua đã bị chặn.
 
@@ -10,7 +28,7 @@ Lần đầu chơi, camera đưa bạn từ bến sông qua cổng thành Thăng
 
 ## Chuyến đi đầu tiên
 
-[![Sứ giả đứng ở đầu cầu đỏ, nhìn về phía chính điện](media/3d/01-bridge.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+[![Sứ giả đứng ở đầu cầu đỏ, nhìn về phía chính điện](media/3d/01-bridge.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/tu-phuc/)
 
 Nhấn **W** qua cầu, đến gần ấn Nhật rồi nhấn **E**. Chọn đáp án bằng chuột hoặc phím **1, 2, 3**. Trả lời sai sẽ có gợi ý. Khi lấy được ấn đầu tiên, bạn nhận kiếm và gặp phục binh.
 
@@ -59,7 +77,7 @@ Hai trò chơi lấy cảm hứng từ vụ án Trần Quốc Chẩn. Nhân vậ
 
 ## Chạy trên máy
 
-**Chơi ngoại tuyến.** [Tải kho mã dạng ZIP](https://github.com/VanwTus09/Games-HistoryVibe/archive/refs/heads/main.zip), giải nén rồi mở [play/Su-Viet-3D.html](play/Su-Viet-3D.html) hoặc [play/Su-Viet.html](play/Su-Viet.html). Mỗi tệp chứa đủ hình, âm thanh và mã để chơi riêng. Dùng Chrome hoặc Edge có WebGL 2 và tăng tốc đồ họa cho bản 3D.
+**Chơi ngoại tuyến.** [Tải kho mã dạng ZIP](https://github.com/VanwTus09/Games-HistoryVibe/archive/refs/heads/main.zip), giải nén rồi mở [play/Hoi-An.html](play/Hoi-An.html), [play/Su-Viet-3D.html](play/Su-Viet-3D.html) hoặc [play/Su-Viet.html](play/Su-Viet.html). Mỗi tệp chứa đủ hình, âm thanh và mã để chơi riêng. Dùng Chrome hoặc Edge có WebGL 2 và tăng tốc đồ họa cho bản 3D.
 
 **Phát triển.** Dùng Node.js 22 và npm 10. Chạy các lệnh dưới đây từ gốc repo.
 
@@ -70,7 +88,7 @@ npm test
 npm start
 ```
 
-Mở [localhost cổng 4173](http://127.0.0.1:4173/) để chơi. Lệnh build tạo hai trang web trong `dist/` và hai bản ngoại tuyến trong `play/`. Chạy `npm run check` để dựng lại và chơi thử tự động trên Chrome. Xem [cách kiểm tra và xuất bản](NOTES.md).
+Mở [localhost cổng 4173](http://127.0.0.1:4173/) để chơi. Lệnh build tạo ba trang web trong `dist/` và ba bản ngoại tuyến trong `play/`. Chạy `npm run check` để dựng lại và chơi thử tự động trên Chrome. Xem [cách kiểm tra và xuất bản](NOTES.md).
 
 ## Chỉnh sửa thế giới
 
@@ -81,7 +99,7 @@ Mở [localhost cổng 4173](http://127.0.0.1:4173/) để chơi. Lệnh build t
 | [media](media/) | Video chơi thử, ảnh chụp và kết quả theo trình duyệt |
 | [public](public/) | Mô hình GLB, tranh WebP và nhạc MP3 |
 | [src/3d](src/3d/) · [src/2d](src/2d/) | Cảnh, điều khiển, kịch bản và luật chơi |
-| [server](server/) | Máy chủ xem thử hai trang tĩnh trên máy |
+| [server](server/) | Máy chủ xem thử ba trang tĩnh trên máy |
 | [tests](tests/) | Kiểm thử logic, lộ trình, thao tác và bố cục |
 | [tools](tools/) | Đóng gói, chuẩn bị bản web và quay gameplay |
 

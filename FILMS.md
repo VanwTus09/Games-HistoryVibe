@@ -19,7 +19,7 @@ Sau khi dựng trò chơi, dùng `npm run film:opening` để ghi lại phim cù
 
 ## Trận đầu trên cầu đỏ
 
-**[Xem video gameplay](media/Gameplay.mp4)** · [Chơi trong trình duyệt](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/) · [Mã quay phim](tools/demo.mjs)
+**[Xem video gameplay](media/Gameplay.mp4)** · [Chơi trong trình duyệt](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/tu-phuc/) · [Mã quay phim](tools/demo.mjs)
 
 Bản quay dài 13 giây, gồm 312 khung hình 1280 × 720 ở 24 hình/giây. Video H.264 không có đường tiếng. Máy quay bám sau vai sứ giả. Các lần đổi hướng đều dùng điều khiển của người chơi.
 

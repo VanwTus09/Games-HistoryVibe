@@ -131,7 +131,7 @@ export function play({scene,camera,hero,canvas,low,quality,replay}){
     }
     const other=document.querySelector('link[rel=alternate]')
     if(other&&(page==='pause'||page==='won')){
-      content+=`<a class="edition" href="${other.href}">Chơi bản 2D · Án oan năm 1328</a>`
+      content+=`<a class="edition" href="${other.href}">Chơi bản 2D · Án oan năm 1328</a>　<a class="edition" href="../">Hội An · Dấu son trên bến</a>`
     }
     if(page==='won')content+='<p class="note">Đã đẩy lui '+s.defeated+' đối thủ.</p>'
     panel.innerHTML='<article>'+content+'</article>'

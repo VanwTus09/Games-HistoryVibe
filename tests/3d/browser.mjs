@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({channel:process.env.CHANNEL||'chrome'})
-const site=process.env.SITE_URL
+const site=process.env.SITE_URL&&new URL('/tu-phuc/',process.env.SITE_URL).href
 const p=await b.newPage({viewport:{width:1280,height:760},offline:!site})
 const errors=[]
 const report={browser:b.version(),offline:true,sha256:createHash('sha256').update(readFileSync('play/Su-Viet-3D.html')).digest('hex'),sequence:[]}

@@ -8,11 +8,11 @@ const folder=realpathSync(process.argv[2])
 const root=realpathSync(fileURLToPath(new URL('..',import.meta.url)))
 const cfg=JSON.parse(readFileSync(resolve(folder,'.openai/hosting.json'),'utf8'))
 if(folder===root || !cfg.project_id || cfg.static?.directory!=='dist') throw Error('Expected a separate static site with a dist directory')
-for(const name of ['dist','dist/an-oan','dist/index.html','dist/an-oan/index.html']){
+for(const name of ['dist','dist/an-oan','dist/tu-phuc','dist/index.html','dist/tu-phuc/index.html','dist/an-oan/index.html']){
   const path=resolve(folder,name)
   if(existsSync(path) && lstatSync(path).isSymbolicLink()) throw Error('Unexpected link '+name)
 }
-for (const name of ['dist/index.html','dist/an-oan/index.html']){
+for (const name of ['dist/index.html','dist/tu-phuc/index.html','dist/an-oan/index.html']){
   const file=resolve(folder,name)
   mkdirSync(dirname(file),{recursive:true})
   const html=readFileSync(resolve(root,name))

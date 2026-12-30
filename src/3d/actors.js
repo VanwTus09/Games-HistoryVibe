@@ -2,7 +2,7 @@ import * as T from 'three'
 import {shadow,glow,halo} from './world.js'
 import {height} from './logic.js'
 import {weapon,dangerRing} from './blade.js'
-export function actor(scene,root,guard=false){
+export function actor(scene,root,guard=false,ground=height){
   const prefix=guard?'Watch':'Envoy'
   const get=part=>root.getObjectByName(prefix+part)
   const arms=['L','R'].map(key=>['Arm','Elbow','Hip','Knee'].map(k=>get(k+key)))
@@ -38,7 +38,7 @@ export function actor(scene,root,guard=false){
       root.scale.setScalar((p.leader?1.13:1)*(p.state==='down'?Math.min(1,p.timer*3.3):1))
       telegraph(p)
     }
-    const h=height(p.x,p.z)
+    const h=ground(p.x,p.z)
     sh.position.set(p.x,h+.055,p.z)
     phase+=dt*(4.36+speed*1.85)
     weight+=((speed>.2?1:0)-weight)*(1-Math.exp(-dt*16))
