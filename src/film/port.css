@@ -45,6 +45,8 @@ figcaption{margin:9px 0}figcaption a{color:var(--gold);display:block;padding:6px
  #stick{position:absolute;pointer-events:auto;bottom:6%;left:5%;width:108px;height:108px;display:grid;place-content:center;border:1px solid #fff8;background:#1425295e;border-radius:50%}
  #stick i{width:44px;height:44px;border-radius:50%;background:#ffdebdb3;pointer-events:none}
  #phone button{position:absolute;right:5%;bottom:7%;width:61px;height:61px;font-size:12px}
+ #phone #jump{bottom:calc(7% + 71px);right:calc(5% + 74px)}
+ #phone #jump[hidden]{display:none}
  #phone #mount{bottom:calc(7% + 71px)}
  #phone #shutter{right:calc(5% + 74px)}
  #phone #shutter.ready{background:var(--gold);color:#152629}

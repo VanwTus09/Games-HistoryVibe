@@ -76,3 +76,25 @@ test('The preview serves both releases without exposing source or local files',a
   }
   assert.equal((await fetch(base+'/',{method:'POST'})).status,405)
 })
+
+test('Hội An 2000 embeds the licensed glTF skin, motions, PBR maps and matching baked AO',()=>{
+ const file=readFileSync('public/models/CasualMan.glb')
+ const ao=readFileSync('public/models/CasualMan.ao')
+ const asset=JSON.parse(file.toString('utf8',20,file.readUInt32LE(12)+20))
+ const primitive=asset.meshes[0].primitives[0]
+ const mat=asset.materials[primitive.material]
+ assert.match(asset.asset.copyright,/CC0 1.0/)
+ assert.equal(asset.skins[0].joints.length,17)
+ assert.ok(mat.normalTexture&&mat.pbrMetallicRoughness.metallicRoughnessTexture&&mat.pbrMetallicRoughness.baseColorTexture)
+ for(const name of ['POSITION','JOINTS_0','WEIGHTS_0','TEXCOORD_0']){
+  assert.equal(asset.accessors[primitive.attributes[name]].count,ao.length)
+ }
+ assert.ok(Math.min(...ao)<190&&Math.max(...ao)>245)
+ for(const clip of ['idle-subtle','walk','jog','sprint','jump-2']){
+  const motion=asset.animations.find(a=>a.name===clip)
+  assert.ok(motion.channels.filter(c=>c.target.path==='rotation').length>=15,clip)
+ }
+ const local=readFileSync('play/Hoi-An-2000.html','utf8')
+ for(const data of [file,ao])assert.ok(local.includes(data.toString('base64')))
+ assert.ok(!readFileSync('play/Hoi-An.html','utf8').includes(file.toString('base64')))
+})

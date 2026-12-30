@@ -1,4 +1,4 @@
-import {drive,mount,start,blocked,stops} from '../../src/film/drive.js'
+import {drive,mount,start,blocked,stops,jump,jumpHeight,jumpSeconds} from '../../src/film/drive.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {waiting,rescue,drift,survivor,rescueTime,player,blank,deliver,restore,board,solid,nearby,beginRace,checkRace,move,trade,battle,tick,slash,guard,alarm} from '../../src/port/game.js'
@@ -163,10 +163,37 @@ test('The rider must stop before dismounting and walk back to the parked bike',(
  for(let i=0;i<25;i++)drive(p,0,0,true,p.yaw,.05)
  assert.ok(mount(p));const original=p.park
  assert.ok(!p.riding)
- for(let i=0;i<30;i++)drive(p,1,0,false,p.yaw,.05)
+ for(let i=0;i<48;i++)drive(p,1,0,false,p.yaw,.05)
  assert.equal(mount(p),false)
  p.x=original.x
  assert.ok(mount(p))
  assert.equal(p.x,original.x)
  assert.ok(p.riding&&p.park===null)
+})
+
+test('Walk, run and sprint cover different distances and stop at the waterfront',()=>{
+ for(const [run,sprint,expected] of [[false,false,1.52],[true,false,3.26],[false,true,5.85]]){
+  const p=start()
+  mount(p)
+  for(let i=0;i<90;i++)drive(p,1,0,run,Math.PI,1/60,sprint)
+  assert.ok(Math.abs(p.v-expected)<.001)
+  for(let i=0;i<180;i++)drive(p,1,0,run,Math.PI,1/60,sprint)
+  assert.ok(!blocked(p.x,p.z,.27)&&p.z>8)
+  assert.ok(p.actual<.001)
+ }
+})
+test('A jump has a single airborne arc, prevents mounting and returns to ground',()=>{
+ const p=start()
+ assert.equal(jump(p),false)
+ assert.ok(mount(p)&&jump(p))
+ assert.ok(!mount(p)&&!jump(p))
+ let peak=0
+ for(let i=0;i<Math.ceil(jumpSeconds*60);i++){
+  drive(p,0,0,false,p.yaw,1/60)
+  peak=Math.max(peak,jumpHeight(p.jump))
+ }
+ assert.ok(peak>.33&&peak<.35)
+ assert.equal(p.jump,0)
+ assert.equal(jumpHeight(p.jump),0)
+ assert.ok(mount(p))
 })

@@ -10,6 +10,7 @@
 *.html text eol=lf
 play/*.html -text -diff linguist-generated=true
 *.glb binary
+*.ao binary
 *.blend binary
 *.webp binary
 *.mp3 binary

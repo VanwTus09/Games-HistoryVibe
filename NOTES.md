@@ -1,12 +1,21 @@
-# Sử Việt · 2.7.0
+# Sử Việt · 2.8.0
+
+## Walking through Hội An
+
+Open `/2000/?walk=1` for a shoulder view beside the motorcycle. Press **E** to ride. The original `/2000/` entry still starts on the bike.
+
+- The [character system](src/film/human.js) shares the [CC0 model and PBR maps](public/models/CasualMan.md) across the player, cyclists and pedestrians. The crowd reuses the same face. Clothes and body scale vary. Passers-by farther than 28 metres update their poses at most 12 times per second.
+- The mixer blends five skeletal clips. Travel distance advances stride phase. A sample of the skinned shoe vertices controls body height and contact shadows over the road and pavements. This approximation can slide on turns and steps. The jump plays a takeoff and landing arc within the existing collision boundaries.
+- Two-bone solves place the rider’s wrists and ankles. The pedestrian rig has a static face and no independent finger joints. Cyclists share a pedal loop computed once at load time.
+- The [camera](src/film/camera.js) tracks the shoulder, shortens its distance near walls and eases back out. On touch devices the lightweight mode keeps baked occlusion and contact shadows. Enable sun shadows from the pause panel.
 
 ## Cuộn phim cuối
 
-Open `/2000/` or the new link in the port pause menu. The standalone page is [Hoi-An-2000.html](play/Hoi-An-2000.html). The old port remains at the web root. Select the era in its pause menu. The build embeds the Blender facades, local road scans and procedural vehicles. It does not use external models or call remote services at runtime.
+Open `/2000/` or the new link in the port pause menu. The standalone page is [Hoi-An-2000.html](play/Hoi-An-2000.html). The old port remains at the web root. Select the era in its pause menu. The build embeds the Blender facades, local road scans and procedural vehicles. It embeds the animated character and makes no remote asset requests at runtime.
 
 The [street layout](src/film/street.js), [bike and rider](src/film/rider.js) and [driving rules](src/film/drive.js) share coordinates. The camera follows the rider or orbits with mouse motion and touch. The game renders three predefined views to 960 × 600 JPEGs. Only the album persists under `su-viet.film.1`. Reloading returns the bike to the starting point. The old saves are independent.
 
-Run `npm ci`, `npm run build`, `npm test` and `npm run test:film` with Node 22+ and Chrome. The film tests drive the offline page with actual keyboard and emulated touch input. Set `SITE_URL` to the deployed origin to exercise the public desktop route. For local testing run `npm start` and open `http://127.0.0.1:4173/2000/`.
+Run `npm ci`, `npm run build`, `npm test` and `npm run test:film` with Node 22+ and Chrome. The character test starts a local preview and checks the rendered rig, blend weights, foot clearance and camera with Playwright. The mission and touch tests use the standalone HTML. Set `SITE_URL` to the deployed origin to exercise the public desktop route. For local testing run `npm start` and open `http://127.0.0.1:4173/2000/`.
 
 ## Visual research
 
