@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+import {once} from 'node:events'
+import {createPreview} from '../../server/serve.mjs'
+
+const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome'})
+const server=process.env.SITE_URL?null:createPreview().listen(0,'127.0.0.1')
+try{
+ if(server&&!server.listening)await once(server,'listening')
+ const base=process.env.SITE_URL||'http://127.0.0.1:'+server.address().port
+ let page
+ const errors=[]
+ const fresh=async()=>{
+  if(page)await page.close()
+  page=await browser.newPage({viewport:{width:1280,height:720}})
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL/i.test(m.text()))errors.push(m.text().slice(0,120))})
+  await page.goto(new URL('/2000/#test',base).href)
+  await ready()
+ }
+ const wait=fn=>page.waitForFunction(fn,null,{timeout:26000})
+ const state=()=>page.evaluate(()=>observe().life)
+ const press=k=>page.keyboard.press(k)
+ const click=k=>page.locator('dialog[open] [data-action="'+k+'"]').click({timeout:4500})
+ const shot=async id=>{if(process.env.PORT_SHOTS)await page.screenshot({path:'.work/life/'+id+'.jpg',quality:94})}
+ const ready=()=>wait(()=>window.observe&&observe().time>.35)
+ const ride=async()=>{
+  await press('e')
+  await page.keyboard.down('w')
+  await wait(()=>observe().player.x>14.3)
+  await page.keyboard.up('w')
+  await page.keyboard.down('Space')
+  await wait(()=>observe().player.v===0)
+  await page.keyboard.up('Space')
+ }
+ try{
+  await fresh()
+  await press('j');await click('report')
+  await wait(()=>document.querySelector('#shutter').classList.contains('ready'))
+  await press('f')
+  assert.equal((await state()).cash,20)
+  assert.ok((await state()).portraits)
+  await page.reload();await ready()
+  await press('p')
+  await page.locator('figure img').first().evaluate(img=>img.decode())
+  await shot('portrait')
+  await fresh()
+  assert.equal((await state()).cash,8)
+  await press('g')
+  await shot('six')
+  const now=(await state()).time
+  await page.waitForTimeout(260)
+  assert.equal((await state()).time,now)
+  await click('do-take')
+  assert.equal((await state()).job.to,1)
+  await page.reload();await ready()
+  assert.equal((await state()).job.to,1)
+  await shot('street')
+  await press('j');await shot('book');await click('map')
+  await shot('map');await click('pin-1')
+  await ride()
+  await shot('arrive')
+  await press('g');await click('do-deliver')
+  const paid=await state()
+  assert.equal(paid.done,1)
+  assert.equal(paid.rep,1)
+  assert.equal(paid.favor[0],1)
+  await press('g');await click('do-tune')
+  await page.reload();await ready()
+  const result=await state()
+  assert.ok(result.tuned)
+  assert.equal(result.cash,paid.cash-30)
+  assert.equal(result.job,null)
+  assert.equal(await page.evaluate(()=>observe().photos),0)
+  await fresh()
+  await press('g');await click('do-take')
+  await press('e');await page.keyboard.down('w')
+  await wait(()=>observe().player.x>40)
+  await page.keyboard.up('w')
+  await page.keyboard.down('Space')
+  await wait(()=>observe().player.v===0)
+  await page.keyboard.up('Space')
+  await press('g');await click('do-divert')
+  await wait(()=>observe().life.heat>0)
+  await page.reload();await ready()
+  assert.ok((await state()).heat>0)
+  assert.ok(await page.evaluate(()=>observe().player.x>40))
+  await press('r')
+  assert.ok(await page.evaluate(()=>observe().player.x>40))
+  await wait(()=>observe().life.heat<=0)
+  assert.equal((await state()).rep,-4)
+  await press('r')
+  await page.setViewportSize({width:390,height:844})
+  await page.locator('#interact').click()
+  await shot('small')
+  await click('journal');await click('pin-4')
+  assert.equal((await state()).pin,4)
+  assert.deepEqual(errors,[])
+  console.log('PASS',server?'preview':'public','portrait, job reload, bike delivery, upgrade, diversion, patrol, fine, waypoint, 0 photos')
+ }catch(e){
+  console.error(errors,await state().catch(()=>null))
+  await page.screenshot({path:'.work/life-error.jpg'})
+  throw e
+ }
+}finally{await browser.close();server?.close()}

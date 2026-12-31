@@ -1,16 +1,26 @@
-# Sử Việt · 2.9.0
+# Sử Việt · 3.0.0
+
+## Working the waterfront
+
+[Neighborhood state](src/film/life.js) uses integer thousands of đồng and active simulation seconds. The first delivery goes to the workshop. Later routes vary with the contact, completed orders, time and seeded encounters. The journal and transaction handler derive offers from the same state. A job locks in its price at acceptance. A late express job loses its 12,000 đồng bonus. Reputation affects express work and profit. Each sender has a separate trust score that raises their next fee.
+
+- [Street movement](src/film/neighbors.js) advances walking and cycling circuits independently. People slow to browse or yield to a vehicle. A fast close pass can start a 32-second pursuit. A patrol bike navigates between selected intersections, avoiding the tea cart. A catch costs up to 32,000 đồng and one reputation point. Traffic has proximity responses and no rigid-body impacts. A rider can still cross another actor.
+- Timed encounters can overlap a delivery. Quýt can be bought, salvaged after a spill, sold to Dì Sáu at changing prices or delivered to ferry passengers. The family stall accrues income once per active minute with a 40,000 đồng cap.
+- The newspaper assignment follows four moving basket carriers. A camera projection, range and street obstacle check decide eligibility. Press F on foot to frame a portrait from the current camera. Only the first sale per subject pays. The original three family prints remain available.
+- Browser keys are `su-viet.life.1` for progression, `su-viet.street-prints.1` for portraits and `su-viet.film.1` for the family album. Reloading during delivery or pursuit restores player and bike positions with zero velocity. Other visits start at the quay. The nearby crowd restarts its routines. Replacing the film preserves earnings. Clear only the first key to restart the economy. Saves are local to the origin.
+- Run `npm run build`, `npm test` and `npm run test:film`. The [playable test](tests/film/life.mjs) uses separate Chrome contexts for photography, delivery and pursuit. Set `SITE_URL` to run it against a hosted build. Set `PORT_SHOTS=1` to capture the route under `.work/life/`.
 
 ## The waterfront market
 
-The [Blender shopfronts](art/Shopfronts.blend) use recessed displays, wooden doors with hinged panels, brass rings and carved door eyes. The paired rosettes reference [the Hội An heritage site’s description of mắt cửa](https://hoianworldheritage.org.vn/vi/news/Du-lich-Hoi-An/khach-tay-nhin-qua-mat-cua-pho-hoi-2616.hwh). The [street-vendor photograph](https://artsandculture.google.com/asset/street-vendor-in-hoi-an/PgFF3XAH9SME9w?hl=vi) informed the silhouette. The storefronts, business names and cart positions are fictional. Players can look into the displays from the pavement. Interiors and sales are scenery.
+The [Blender shopfronts](art/Shopfronts.blend) use recessed displays, wooden doors with hinged panels, brass rings and carved door eyes. The paired rosettes reference [the Hội An heritage site’s description of mắt cửa](https://hoianworldheritage.org.vn/vi/news/Du-lich-Hoi-An/khach-tay-nhin-qua-mat-cua-pho-hoi-2616.hwh). The [street-vendor photograph](https://artsandculture.google.com/asset/street-vendor-in-hoi-an/PgFF3XAH9SME9w?hl=vi) informed the silhouette. The storefronts, business names and cart positions are fictional. Players can look into the displays from the pavement. Interiors remain scenery. Transactions take place outside.
 
-Four of the fourteen walkers carry produce or flowers and five more vendors tend the stalls. [Hawker animation](src/film/hawker.js) places a bent bamboo pole at the animated shoulder, poses one arm to steady it and swings two woven trays per carrier. The swing is keyed to stride phase. Baskets have no physics colliders. The [carts](src/film/market.js) sell cao lầu, bánh mì and chè bắp along the walking route.
+Four of the fourteen walkers carry produce or flowers and six more vendors tend the stalls. [Hawker animation](src/film/hawker.js) places a bent bamboo pole at the animated shoulder, poses one arm to steady it and swings two woven trays per carrier. The swing is keyed to stride phase. Baskets have no physics colliders. The [carts](src/film/market.js) sell cao lầu, bánh mì and chè bắp along the walking route.
 
 [Vendor.glb](public/models/Vendor.glb) is the rigged download of [Mint’s T-Pose Female Character](https://mint.gg/free-3d-models/t-pose-female-character), distributed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The file credits Mint for the mesh and Mesh2Motion for the walk and idle clips. All vendors share this model. The game adds fabric colours, hats, straps, poles and baskets. Rebuild instructions are in [art/README.md](art/README.md).
 
 ## Walking through Hội An
 
-The home page, `/2000/` and the standalone film open on foot beside the parked motorcycle. Press **E** to ride. Use `/2000/?ride=1` to start mounted. **R** restores the starting mode. Existing `?walk=1` links still work.
+The home page, `/2000/` and the standalone film open on foot beside the parked motorcycle. Press **E** to ride. Use `/2000/?ride=1` to start mounted. **R** restores the starting mode outside jobs and pursuit. Existing `?walk=1` links still work.
 
 Ground movement follows input on the first simulation step while the model eases into turns. Tests at 30, 60 and 120 Hz check acceleration, braking and reversal. Pedestrians follow the tangent of a continuous path around both ends of the lane. The browser test compares the visible rig direction with displacement for each pedestrian.
 

@@ -6,7 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {shadow} from '../3d/world.js'
 import {pi} from '../port/game.js'
 
-const chrome=0xabb3b5,black=0x181c20,red=0x8b2027,cream=0xf4e7ca
+const chrome=0xabb3b5,black=0x181c20,cream=0xf4e7ca
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.53,side:T.DoubleSide})
 const vec=(...a)=>new T.Vector3(...a)
 function group(parts=[]){
@@ -35,7 +35,8 @@ function group(parts=[]){
  }
  return {box,part,ball,bar,ring,mesh}
 }
-function chassis(cycle){
+function chassis(cycle,patrol=false){
+ const red=patrol?0xe7e0ce:0x8b2027
  const root=new T.Group()
  const {ring,box,bar,ball,part,mesh}=group()
  for(const k of [-1,1]){
@@ -110,7 +111,7 @@ function chassis(cycle){
 }
 export function vehicle(scene,asset,cyclist=0){
  const cycle=cyclist>0
- const bike=chassis(cycle),carrier=new T.Group()
+ const bike=chassis(cycle,cyclist<0),carrier=new T.Group()
  const shade=shadow(scene,2.26),foot=shadow(scene,1.15)
  const wheels=['front','rear'].map(name=>bike.getObjectByName(name))
  scene.add(bike,carrier)
@@ -128,9 +129,26 @@ export function vehicle(scene,asset,cyclist=0){
   foot.material.opacity=.49*(p.jump?1-.83*Math.sin(p.jump*2.82):1)
   pose(p,dt)
  }
+ if(!cyclist){
+  const load=group(),rack=group()
+  load.box(0xbb8b57,0,.965,.52,.52,.31,.39,.02)
+  for(const k of [-1,1]){
+   load.box(0x573c25,.16*k,.968,.52,.024,.321,.405)
+   rack.bar(0xbd852e,[.182*k,.24,.55],[.182*k,.675,.36],.038)
+   rack.bar(chrome,[.17*k,.73,.25],[.17*k,.84,.77],.018)
+  }
+  rack.bar(chrome,[-.17,.84,.77],[.17,.84,.77],.018)
+  const parcel=load.mesh(bike),kit=rack.mesh(bike)
+  update.gear=s=>{parcel.visible=!!s.job||s.stock;kit.visible=s.tuned}
+ }
+ if(cyclist<0){
+  const lamp=new T.Mesh(new T.CylinderGeometry(.066,.071,.12,12),new T.MeshBasicMaterial({color:0xff2400}))
+  lamp.position.set(.205,1.09,-.4);bike.add(lamp)
+  update.flash=t=>lamp.material.color.set(Math.sin(t*12)>0?0xff1a00:0x1555ff)
+ }
  update.inspect=pose.inspect
  update.hide=()=>{
-  pose.hide()
+  pose.hide?.()
   for(const part of [carrier,bike,foot,shade])part.visible=false
  }
  update.show=p=>{

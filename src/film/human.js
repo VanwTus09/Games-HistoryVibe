@@ -167,10 +167,10 @@ function soleSamples(geometry){
 export function human(parent,asset,cyclist=0){
  const root=clone(asset.root),body=root.getObjectByName('Body')
  const bone=n=>root.getObjectByName(n)
- const ride=cyclist?asset.clips.pedal:asset.clips.ride
+ const ride=cyclist>0?asset.clips.pedal:asset.clips.ride
  const mixer=new T.AnimationMixer(root)
  if(cyclist){
-  dress(root,asset,cyclist)
+  dress(root,asset,Math.abs(cyclist))
   const action=mixer.clipAction(ride).play()
   action.paused=true
   root.rotation.y=pi;parent.add(root)

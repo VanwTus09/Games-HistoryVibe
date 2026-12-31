@@ -60,10 +60,10 @@ for (const game of ['3d', '2d', 'port', 'film']) {
   if (temple || port) notices.push('node_modules/three/')
   const values = {
     title: film ? 'Hội An 2000 · Cuộn phim cuối' : port ? 'Hội An · Dấu son trên bến' : temple ? 'Đêm Tư Phúc' : 'Án oan năm 1328',
-    description: film ? 'Lái xe qua phố Hội, xuống bến và chụp ba tấm ảnh cuối của cuộn phim.' : port ? 'Tự do buôn bán, cầm lái và phá án ở thương cảng Hội An thế kỷ XVII.' : temple ? 'Lẻn qua sân chùa, thu thập ba ấn đồng và đưa mật thư ra cổng Nam trong một đêm thời Trần.'
+    description: film ? 'Kiếm sống ở phố Hội, độ xe, mở quán và chụp ba tấm ảnh cuối của cuộn phim.' : port ? 'Tự do buôn bán, cầm lái và phá án ở thương cảng Hội An thế kỷ XVII.' : temple ? 'Lẻn qua sân chùa, thu thập ba ấn đồng và đưa mật thư ra cổng Nam trong một đêm thời Trần.'
       : 'Điều tra vụ án Trần Quốc Chẩn, đối chiếu lời khai và khám phá bảy kết cục.',
     logo,
-    style: typefaces(temple ? [400,600] : [400,600,700]) + (port ? read(src+'port.css') : temple ? read(src+'style.css')+read(src+'battle.css') : read(src+'game.css')),
+    style: typefaces(temple ? [400,600] : [400,600,700]) + (port ? read(src+'port.css')+(film?read(src+'life.css'):'') : temple ? read(src+'style.css')+read(src+'battle.css') : read(src+'game.css')),
     body: port ? '<div id="load">Đang mở bến Hội An…</div>' : temple ? '<div id="loading">Đang mở cổng Tư Phúc…</div>'
       : '<main id="game"></main><dialog id="layer"></dialog><div role="status" id="notice"></div>',
     script: (port ? templeAssets(game) : temple ? templeAssets() : storyAssets()) + bundled.outputFiles[0].text.replaceAll('</script','<\\/script'),

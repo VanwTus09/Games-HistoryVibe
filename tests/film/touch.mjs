@@ -16,6 +16,12 @@ try{
  const shot=async id=>{if(process.env.PORT_SHOTS)await page.screenshot({path:'.work/mobile-'+id+'.jpg',quality:93})}
  await shot('start')
  assert.equal(await page.evaluate(()=>observe().player.riding),false)
+ await page.tap('#interact')
+ await page.tap('dialog [data-action="do-take"]')
+ assert.equal(await page.evaluate(()=>observe().life.job.to),1)
+ await page.tap('#wallet')
+ await page.tap('dialog [data-action="do-cancel"]')
+ assert.equal(await page.evaluate(()=>observe().life.job),null)
  await page.tap('#mount')
  await page.waitForFunction(()=>observe().player.riding)
  await event('touchStart',[point])
@@ -42,5 +48,5 @@ try{
  await page.tap('[data-action=close]')
  assert.equal(await page.evaluate(()=>observe().mode),'')
  assert.deepEqual(errors,[])
- console.log('PASS offline mobile emulation, steer, stop, dismount, jump, remount, portrait map')
+ console.log('PASS offline mobile emulation, accept, cancel, steer, stop, dismount, jump, remount, portrait map')
 }finally{await browser.close()}

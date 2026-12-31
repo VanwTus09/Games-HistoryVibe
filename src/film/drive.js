@@ -80,7 +80,7 @@ export function mount(p){
  return false
 }
 export const angle=a=>Math.atan2(Math.sin(a),Math.cos(a))
-export function drive(p,gas,turn,brake,look,dt,sprint=false){
+export function drive(p,gas,turn,brake,look,dt,sprint=false,tuned=false){
  const oldX=p.x,oldZ=p.z
  if(p.jump){
   p.jump+=dt
@@ -88,9 +88,9 @@ export function drive(p,gas,turn,brake,look,dt,sprint=false){
  }
  let dx,dz
  if(p.riding){
-  const friction=brake?21:gas*p.v<0?14:!gas?4.7:0
+  const friction=brake?(tuned?29:21):gas*p.v<0?14:!gas?4.7:0
   if(friction)p.v=Math.sign(p.v)*Math.max(0,Math.abs(p.v)-friction*dt)
-  else p.v=clamp(p.v+gas*dt*7,-3.2,12.8)
+  else p.v=clamp(p.v+gas*dt*(tuned?9.4:7),-3.2,tuned?15.6:12.8)
   const spin=turn*(p.v<-.12?-1:1)*clamp(Math.abs(p.v)*.6+.64,.64,2.32)
   p.yaw-=dt*spin
   // Help keyboard riders settle onto a straight lane after a turn.

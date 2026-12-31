@@ -12,9 +12,21 @@
 
 You leave town tomorrow. Your father's camera has three exposures left. Ride along the river, explore the tailor's lane and take the last photograph before leaving. The town is fictional and inspired by the turn of the millennium.
 
+### A day on the waterfront
+
+Start with 8,000 đồng. Press **G** beside Dì Sáu or tap the gold prompt. A first delivery of cao lầu to Chú Lộc pays 26,000 đồng. Stop by his workshop, deliver the order and ask again to upgrade your bike for 30,000 đồng. Earn two reputation points to take express jobs. You can also give up the fee to build trust, or divert certain goods to the ferry and risk a pursuit.
+
+Press **J** or tap the purse to see five contacts, choose a destination, return an order or take the newspaper assignment. Walk towards the marked street vendor, face her and press **F** when in range. The paper pays for four distinct subjects. These pictures live in a separate part of the album and leave the family film intact.
+
+Explore the market for fruit to resell, help after a spill, or look for a lost wallet. With 85,000 đồng, four reputation points and one point of trust with Dì Sáu, you can invest in the family stall. Stop by to collect earnings. The game clock stops while a menu is open. Progress stays in this browser.
+
+[First delivery](media/film/delivery.jpg) · [Pocket journal](media/film/journal.jpg) · [Street photography](media/film/hawkers.jpg) · [Simulation notes](NOTES.md)
+
+### Controls
+
 On foot, use **WASD** to walk, hold **Shift** to run or **X** to sprint, and press **Space** to jump. Move the mouse to look around and scroll to zoom. On touchscreens, hold **Chạy** while moving the stick. Push it all the way to sprint. Tap **Nhảy** to jump.
 
-On the motorcycle, use **W/S** for throttle and reverse, **A/D** to turn and **Space** to brake. Stop near each yellow marker and press **F** to capture a preset view. Press **P** to inspect or download prints, **M** for a map, **E** to dismount or get back on the bike, **C** to centre the camera and **R** to return to the quay. Move the mouse or swipe to look around. Touch devices have a steering stick and dedicated controls.
+On the motorcycle, use **W/S** for throttle and reverse, **A/D** to turn and **Space** to brake. Stop near each yellow marker and press **F** to capture a preset view. Press **P** to inspect or download prints, **M** for a map, **E** to dismount or get back on the bike, **C** to centre the camera and **R** to return to the quay when free of deliveries and pursuit. Move the mouse or swipe to look around. Touch devices have a steering stick and dedicated controls.
 
 ## Seventeenth-century Hội An
 
