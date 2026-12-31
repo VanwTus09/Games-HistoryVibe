@@ -15,12 +15,12 @@ export function followCamera(camera){
   goal.set(p.x,height,p.z)
   const cut=!arm||goal.distanceTo(focus)>3
   const ease=rate=>cut?1:1-Math.exp(-rate*dt)
-  focus.lerp(goal,ease(p.riding?15:13))
+  focus.lerp(goal,ease(p.riding?19:34))
   const a=Math.sin(yaw),b=Math.cos(yaw)
   const back=p.riding?4.38+.046*Math.abs(p.v):zoom
   const offset=p.riding?.26:.42-.26*near
   shoulder+=(offset-shoulder)*ease(9)
-  tilt+=(pitch+(p.riding?.046:.128-.126*near)-tilt)*ease(17)
+  tilt+=(pitch+(p.riding?.046:.128-.126*near)-tilt)*ease(34)
   const x=a*back+b*shoulder,z=b*back-a*shoulder
   let max=back
   for(let d=.13;d<back;d+=.12){

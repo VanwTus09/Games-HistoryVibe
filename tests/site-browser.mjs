@@ -20,7 +20,8 @@ try {
     await page.waitForSelector('body[data-loaded=yes] canvas',{timeout:45000})
     assert.equal(await page.title(),'Sử Việt · Đêm Tư Phúc')
   }
-  const first=await page.goto(root+'/tu-phuc/')
+  const first=await page.goto(root+'/?intro=1')
+  await page.waitForURL(root+'/tu-phuc/?intro=1')
   assert.equal(first.status(),200)
   await ready()
   await page.locator('#cin-skip').click()

@@ -1,4 +1,4 @@
-import {drive,mount,start,blocked,stops,jump,jumpHeight,jumpSeconds} from '../../src/film/drive.js'
+import {drive,mount,start,pedestrianPath,blocked,stops,jump,jumpHeight,jumpSeconds} from '../../src/film/drive.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {waiting,rescue,drift,survivor,rescueTime,player,blank,deliver,restore,board,solid,nearby,beginRace,checkRace,move,trade,battle,tick,slash,guard,alarm} from '../../src/port/game.js'
@@ -145,7 +145,7 @@ test('Wanted level caps at three, combat can parry or dodge, a boat breaks pursu
 })
 
 test('The 2000 waterfront allows travel between stops and blocks walls, quay edges and poles',()=>{
- const p=start()
+ const p=start(true)
  for(const q of stops)assert.ok(!blocked(q.x,q.z,.64))
  for(let x=-23;x<=33.5;x+=.2){
   assert.ok(!blocked(x,3.43,.64))
@@ -157,7 +157,7 @@ test('The 2000 waterfront allows travel between stops and blocks walls, quay edg
  assert.ok(p.x>53&&p.x<56&&p.v===0)
 })
 test('The rider must stop before dismounting and walk back to the parked bike',()=>{
- const p=start()
+ const p=start(true)
  for(let i=0;i<40;i++)drive(p,1,0,false,p.yaw,.05)
  assert.equal(mount(p),false)
  for(let i=0;i<25;i++)drive(p,0,0,true,p.yaw,.05)
@@ -173,7 +173,7 @@ test('The rider must stop before dismounting and walk back to the parked bike',(
 
 test('Walk, run and sprint cover different distances and stop at the waterfront',()=>{
  for(const [run,sprint,expected] of [[false,false,1.52],[true,false,3.26],[false,true,5.85]]){
-  const p=start()
+  const p=start(true)
   mount(p)
   for(let i=0;i<90;i++)drive(p,1,0,run,Math.PI,1/60,sprint)
   assert.ok(Math.abs(p.v-expected)<.001)
@@ -183,7 +183,7 @@ test('Walk, run and sprint cover different distances and stop at the waterfront'
  }
 })
 test('A jump has a single airborne arc, prevents mounting and returns to ground',()=>{
- const p=start()
+ const p=start(true)
  assert.equal(jump(p),false)
  assert.ok(mount(p)&&jump(p))
  assert.ok(!mount(p)&&!jump(p))
@@ -196,4 +196,34 @@ test('A jump has a single airborne arc, prevents mounting and returns to ground'
  assert.equal(p.jump,0)
  assert.equal(jumpHeight(p.jump),0)
  assert.ok(mount(p))
+})
+
+test('Default entry starts on foot within reach of the parked bike',()=>{
+ const p=start()
+ assert.ok(!p.riding&&!blocked(p.x,p.z))
+ assert.ok(mount(p)&&p.riding)
+ assert.deepEqual(p,start(true))
+})
+
+test('Walking acceleration, braking and reversal respond consistently at different frame rates',()=>{
+ for(const hz of [30,60,120]){
+  const p=start(),look=p.yaw
+  const step=gas=>drive(p,gas,0,false,look,1/hz)
+  for(let i=0;i<hz/15;i++)step(1)
+  assert.ok(p.v>=1.52*.9)
+  const x=p.x
+  step(-1)
+  assert.ok(p.x<x,'reversal must move backward on the first frame')
+  for(let i=0;i<hz/15;i++)step(0)
+  assert.ok(p.v<1.52*.1)
+ }
+})
+
+test('Pedestrians face travel on both sides and at the ends of the lane',()=>{
+ for(let i=0;i<14;i++)for(let t=0;t<180;t+=.04){
+  const a=pedestrianPath(i,t),b=pedestrianPath(i,t+.001)
+  const dx=b.x-a.x,dz=b.z-a.z
+  assert.ok(dx*Math.sin(a.yaw)+dz*Math.cos(a.yaw)>.999*Math.hypot(dx,dz))
+  assert.ok(b.distance>a.distance)
+ }
 })

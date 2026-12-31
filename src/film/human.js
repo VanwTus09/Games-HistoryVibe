@@ -209,7 +209,7 @@ export function human(parent,asset,cyclist=0){
  const animate=(p,dt)=>{
   const speed=Math.max(0,p.actual||0)
   clock+=dt
-  pace+=(speed-pace)*follow(15,dt)
+  pace+=(speed-pace)*follow(39,dt)
   const airborne=p.jump>0
   const toRun=clamp((pace-1.52)/1.74,0,1),toSprint=clamp((pace-3.26)/2.59,0,1)
   const walking=clamp(pace/.94,0,1)
@@ -289,7 +289,7 @@ export function pedestrian(scene,asset,index){
  root.scale.set(size*(.94+.05*(index%4)),size,size)
  scene.add(root)
  let last=-1
- return (x,z,yaw,time,player)=>{
+ const move=({x,z,yaw,distance:travel},time,player)=>{
   const distance=Math.hypot(x-player.x,z-player.z)
   if(time-last<(distance>28?1/12:distance>14?1/24:0))return
   last=time
@@ -297,8 +297,12 @@ export function pedestrian(scene,asset,index){
   root.position.set(x,y+.01,z)
   root.rotation.y=yaw
   blob.position.set(x,y+.005,z)
-  // Sample the walk by distance travelled, including the slowdown at each turn.
-  action.time=((yaw>0?51-x:153+x)/(1.18*size)%1)*asset.clips.walk.duration
+  action.time=(travel/(1.18*size)%1)*asset.clips.walk.duration
   mixer.update(0)
  }
+ move.inspect=()=>{
+  const d=root.getWorldDirection(v())
+  return {x:root.position.x,z:root.position.z,dx:d.x,dz:d.z}
+ }
+ return move
 }

@@ -32,7 +32,7 @@ try{
   await page.goto(url+'#test')
   await wait(()=>window.observe)
   await press('m');assert.equal((await state()).mode,'map')
-  await press('Escape');await press('e')
+  await press('Escape')
   assert.equal((await state()).player.riding,false)
   await press('e');assert.equal((await state()).player.riding,true)
   await press('f');assert.equal((await state()).photos,0)

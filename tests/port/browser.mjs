@@ -33,7 +33,7 @@ try{
   finally{await page.keyboard.up(key);await page.keyboard.up('Shift')}
  }
  try{
-  await page.goto(url+'#test')
+  await page.goto(new URL('/hoi-an/#test',url).href)
   await wait(()=>window.observe)
   await snap('prologue')
   await press('c');await snap('port')

@@ -2,9 +2,9 @@
 
 ## Hội An 2000 · Cuộn phim cuối
 
-[**Start on foot**](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/2000/?walk=1) · [Start on the motorcycle](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/2000/) · [Offline game](play/Hoi-An-2000.html) · [Mobile screenshot](media/film/portrait.jpg) · [Source](src/film/)
+[**Start on foot**](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/) · [Start on the motorcycle](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/2000/?ride=1) · [Offline game](play/Hoi-An-2000.html) · [Mobile screenshot](media/film/portrait.jpg) · [Source](src/film/)
 
-[![Walking along the river in Hội An](media/film/character.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/2000/?walk=1)
+[![Walking along the river in Hội An](media/film/character.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
 
 [Character close-up](media/film/close-up.jpg) · [Motorcycle view](media/film/river.jpg) · [Rigged model and licence](public/models/CasualMan.md)
 
@@ -16,9 +16,9 @@ On the motorcycle, use **W/S** for throttle and reverse, **A/D** to turn and **S
 
 ## Seventeenth-century Hội An
 
-**[Play Hội An](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)** · [Standalone HTML](play/Hoi-An.html) · [Port source](src/port/) · [Development notes](NOTES.md)
+**[Play Hội An](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/hoi-an/)** · [Standalone HTML](play/Hoi-An.html) · [Port source](src/port/) · [Development notes](NOTES.md)
 
-[![A row of ochre shophouses in the opening shot](media/port/facades.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+[![A row of ochre shophouses in the opening shot](media/port/facades.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/hoi-an/)
 
 [Walk through the market](media/port/market.jpg) · [Central pier](media/port/quay.jpg) · [Editable Blender street](art/HoiAn.blend) · [Rebuild the shophouses](art/README.md)
 
@@ -26,7 +26,7 @@ On the motorcycle, use **W/S** for throttle and reverse, **A/D** to turn and **S
 
 A boat is burning on the Thu Bồn. Loan says it was empty. Someone in the water calls her name.
 
-[![Bảy calls for help beside a burning boat](media/port/fire.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+[![Bảy calls for help beside a burning boat](media/port/fire.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/hoi-an/)
 
 Once you accept the chest, you have **45 seconds of play** to rescue Bảy. Return to the tip of the central pier and press **E**. Hold **W** to approach the plank, then press **E** when prompted. The map, menus and boat race suspend the countdown. You can also leave for the eastern warehouse on foot.
 
@@ -34,7 +34,7 @@ Once you accept the chest, you have **45 seconds of play** to rescue Bảy. Retu
 
 Use **WASD** to move or steer, **Shift** to sprint, **Space** to dash, **E** to interact and **M** to check the map. Move the mouse to look around. After the warehouse encounter, **left click / J** attacks and **right click / K** guards. Time a block just before impact to parry. On touch devices, steer with the stick, swipe to look and tap the contextual controls.
 
-[![A boat race on the Thu Bồn](media/port/race.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
+[![A boat race on the Thu Bồn](media/port/race.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/hoi-an/)
 
 Walk to the end of any of the three piers and press **E** to board. Sail to another dock, or press **T** for a six-gate race. The yellow dot is your next gate. Aim with the mouse and steer through it before time runs out. Press **Esc** for settings and links to the other chapters.
 

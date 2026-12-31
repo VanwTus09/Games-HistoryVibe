@@ -1,8 +1,10 @@
-# Sử Việt · 2.8.0
+# Sử Việt · 2.8.1
 
 ## Walking through Hội An
 
-Open `/2000/?walk=1` for a shoulder view beside the motorcycle. Press **E** to ride. The original `/2000/` entry still starts on the bike.
+The home page, `/2000/` and the standalone film open on foot beside the parked motorcycle. Press **E** to ride. Use `/2000/?ride=1` to start mounted. **R** restores the starting mode. Existing `?walk=1` links still work.
+
+Ground movement follows input on the first simulation step while the model eases into turns. Tests at 30, 60 and 120 Hz check acceleration, braking and reversal. Pedestrians follow the tangent of a continuous path around both ends of the lane. The browser test compares the visible rig direction with displacement for each pedestrian.
 
 - The [character system](src/film/human.js) shares the [CC0 model and PBR maps](public/models/CasualMan.md) across the player, cyclists and pedestrians. The crowd reuses the same face. Clothes and body scale vary. Passers-by farther than 28 metres update their poses at most 12 times per second.
 - The mixer blends five skeletal clips. Travel distance advances stride phase. A sample of the skinned shoe vertices controls body height and contact shadows over the road and pavements. This approximation can slide on turns and steps. The jump plays a takeoff and landing arc within the existing collision boundaries.
@@ -11,7 +13,7 @@ Open `/2000/?walk=1` for a shoulder view beside the motorcycle. Press **E** to r
 
 ## Cuộn phim cuối
 
-Open `/2000/` or the new link in the port pause menu. The standalone page is [Hoi-An-2000.html](play/Hoi-An-2000.html). The old port remains at the web root. Select the era in its pause menu. The build embeds the Blender facades, local road scans and procedural vehicles. It embeds the animated character and makes no remote asset requests at runtime.
+Open `/2000/` or the new link in the port pause menu. The standalone page is [Hoi-An-2000.html](play/Hoi-An-2000.html). The older port is available at `/hoi-an/`. Select the era in its pause menu. The build embeds the Blender facades, local road scans and procedural vehicles. It embeds the animated character and makes no remote asset requests at runtime.
 
 The [street layout](src/film/street.js), [bike and rider](src/film/rider.js) and [driving rules](src/film/drive.js) share coordinates. The camera follows the rider or orbits with mouse motion and touch. The game renders three predefined views to 960 × 600 JPEGs. Only the album persists under `su-viet.film.1`. Reloading returns the bike to the starting point. The old saves are independent.
 
@@ -50,7 +52,7 @@ To verify the witness route in PowerShell, run `$env:PORT_ROUTE='rescue'` follow
 
 ## Hội An
 
-- The web root starts [Hội An](play/Hoi-An.html). The previous 3D quest lives at `/tu-phuc/` and the court story stays at `/an-oan/`. The old `/?intro=1` shortcut forwards to Thăng Long.
+- The web root starts [Hội An 2000](play/Hoi-An-2000.html). The seventeenth-century [port](play/Hoi-An.html) lives at `/hoi-an/`. The previous 3D quest lives at `/tu-phuc/` and the court story stays at `/an-oan/`. The old `/?intro=1` shortcut forwards to Thăng Long.
 - [Game rules](src/port/game.js) handle navigation, combat, trading, the boat race and the two outcomes. [Town geometry](src/port/town.js) uses instanced meshes and a procedural river. The player and patrols use the existing Blender rigs.
 - `su-viet.hoian.1` stores story progress, ending, inventory and cash locally. Resume at the central pier. Patrols, boat position and race time reset on reload. The menu restart clears only this chapter.
 - Run `npm ci`, `npm run build`, `npm test` and `npm run test:port` with Node 22 and Chrome. The port browser test drives the paid route. In PowerShell run `$env:PORT_ROUTE='steal'` and `node tests/port/browser.mjs` to test the timed race and stolen ledger. Clear the variable after testing. `SITE_URL` optionally selects a deployed host.

@@ -24,7 +24,28 @@ export function jump(p){
  p.jump=.001
  return true
 }
-export const start=()=>({x:-22,z:3.43,yaw:-pi/2,v:0,riding:true,lean:0,roll:0,park:null,jump:0,actual:0})
+export function start(riding=false){
+ const bike={x:-22,z:3.43,yaw:-pi/2}
+ const p={...bike,riding,park:null,v:0,lean:0,roll:0,jump:0,actual:0}
+ if(!riding)Object.assign(p,{park:bike,x:bike.x+.83,z:bike.z-1.24})
+ return p
+}
+
+// Walk the two sides of a pavement at a steady speed, turning around on
+// semicircles. The imported skinned mesh faces local +Z.
+const lanes=[5.62,-.59,-14.995,-20.95,-37]
+export function pedestrianPath(i,time){
+ const r=.23,half=102+pi*r
+ const distance=time*(1.18+.083*(i%5))+i*39.73+4
+ const s=distance%(2*half),side=s<half?1:-1
+ const u=s%half,turn=Math.max(0,u-102)/r
+ return {
+  x:side*(Math.min(u,102)-51+r*Math.sin(turn)),
+  z:lanes[i%lanes.length]-side*r*Math.cos(turn),
+  yaw:side*pi/2-turn,
+  distance
+ }
+}
 export function blocked(x,z,r=.3){
  if(Math.abs(x)>55.8-r||z< -38.8+r||z>8.48-r)return true
  const u=Math.abs(x)
@@ -78,10 +99,13 @@ export function drive(p,gas,turn,brake,look,dt,sprint=false){
  }else{
   const mag=Math.hypot(gas,turn)
   const desired=Math.min(1,mag)*(sprint?5.85:brake?3.26:1.52)
-  p.v+=(desired-p.v)*(1-Math.exp(-dt*(p.jump?2.8:desired>p.v?8:15)))
-  if(p.v<.013)p.v=0
-  if(mag)p.yaw+=angle(look+Math.atan2(-turn,gas)-p.yaw)*(1-Math.exp(-18*dt))
-  dx=-Math.sin(p.yaw)*p.v*dt;dz=-Math.cos(p.yaw)*p.v*dt
+  const rate=p.jump?2.8:desired>p.v?38:52
+  p.v+=(desired-p.v)*(1-Math.exp(-dt*rate))
+  if(p.v<.025)p.v=0
+  // Translation follows input immediately. Only the visual facing eases into a turn.
+  const heading=mag?look+Math.atan2(-turn,gas):p.yaw
+  p.yaw+=angle(heading-p.yaw)*(1-Math.exp(-32*dt))
+  dx=-Math.sin(heading)*p.v*dt;dz=-Math.cos(heading)*p.v*dt
  }
  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.14)),r=p.riding?.64:.27
  for(let i=0;i<steps;i++){

@@ -48,7 +48,7 @@ function templeAssets(game='3d') {
   return 'const ASSETS=' + JSON.stringify(film ? {surfaces,shops,hero,bodyAO,film:true} : {file, icons:iconsFor(game), logo, music, surfaces, shops}) + ';\n'
 }
 
-for (const dir of ['play', 'dist/2000', 'dist/an-oan', 'dist/tu-phuc']) mkdirSync(dir, {recursive:true})
+for (const dir of ['play', 'dist/hoi-an', 'dist/2000', 'dist/an-oan', 'dist/tu-phuc']) mkdirSync(dir, {recursive:true})
 for (const game of ['3d', '2d', 'port', 'film']) {
   const film=game==='film', port = game === 'port'||film, temple = game === '3d'
   const src = 'src/' + game + '/'
@@ -69,9 +69,9 @@ for (const game of ['3d', '2d', 'port', 'film']) {
     notices: notices.map(dir => read(dir + 'LICENSE')).join('\n').replaceAll('--','- -')
   }
   const offline = film ? 'play/Hoi-An-2000.html' : port ? 'play/Hoi-An.html' : temple ? 'play/Su-Viet-3D.html' : 'play/Su-Viet.html'
-  const online = film ? 'dist/2000/index.html' : port ? 'dist/index.html' : temple ? 'dist/tu-phuc/index.html' : 'dist/an-oan/index.html'
+  const online = film ? 'dist/2000/index.html' : port ? 'dist/hoi-an/index.html' : temple ? 'dist/tu-phuc/index.html' : 'dist/an-oan/index.html'
   for (const path of [offline, online]) {
-    values.alternate = path === offline ? '' : '<link rel="alternate" href="' + (film ? '../' : port ? './tu-phuc/' : temple ? '../an-oan/' : '../tu-phuc/') + '">'
+    values.alternate = path === offline ? '' : '<link rel="alternate" href="' + (film ? '../hoi-an/' : port ? '../tu-phuc/' : temple ? '../an-oan/' : '../tu-phuc/') + '">'
     const html = layout.replace(/\{\{(\w+)\}\}/g, (_, key) => {
       if (!Object.hasOwn(values, key)) throw Error('Missing template field ' + key)
       return values[key]
@@ -80,3 +80,12 @@ for (const game of ['3d', '2d', 'port', 'film']) {
     console.log(path, Buffer.byteLength(html), 'bytes')
   }
 }
+
+// Keep the home page small and preserve bookmarks for the original Thăng Long intro.
+writeFileSync('dist/index.html',`<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>Sử Việt · Hội An</title>
+<script>
+ const episode=new URLSearchParams(location.search).has('intro')?'./tu-phuc/':'./2000/'
+ location.replace(episode+location.search+location.hash)
+</script>
+<a href="./2000/">Hội An 2000</a> · <a href="./hoi-an/">Hội An thế kỷ XVII</a></html>`)

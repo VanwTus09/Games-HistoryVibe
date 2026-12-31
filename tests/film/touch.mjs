@@ -15,6 +15,9 @@ try{
  const point={x:stick.x+stick.width/2,y:stick.y+stick.height/2,id:1}
  const shot=async id=>{if(process.env.PORT_SHOTS)await page.screenshot({path:'.work/mobile-'+id+'.jpg',quality:93})}
  await shot('start')
+ assert.equal(await page.evaluate(()=>observe().player.riding),false)
+ await page.tap('#mount')
+ await page.waitForFunction(()=>observe().player.riding)
  await event('touchStart',[point])
  await event('touchMove',[{...point,y:point.y-38}])
  await page.waitForFunction(()=>observe().player.x>-15)

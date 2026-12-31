@@ -6,7 +6,7 @@ import {prepareHuman,pedestrian} from './human.js'
 import {followCamera} from './camera.js'
 import {vehicle} from './rider.js'
 import {district} from './street.js'
-import {start,drive,jump,angle,near,mount,roads,across,stops} from './drive.js'
+import {start,drive,jump,pedestrianPath,angle,near,mount,roads,across,stops} from './drive.js'
 
 const by=id=>document.getElementById(id)
 const online=!!document.querySelector('link[rel=alternate]')
@@ -61,10 +61,8 @@ async function boot(){
   const data=JSON.parse(localStorage.getItem(store))
   if(Array.isArray(data)&&data.length<=3&&data.every(v=>typeof v==='string'&&/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(v)))album=data
  }catch{}
- let p=start(),time=0,yaw=p.yaw+.439,pitch=.151,orbit=0,notice=0,mode='',last=performance.now(),mouse,stick,drag,gas=0,turn=0,brake=null
- if(new URLSearchParams(location.search).has('walk')){
-  mount(p);p.z=p.park.z-1.24;p.x+=.83;yaw=p.yaw+.245
- }
+ const mountedStart=new URLSearchParams(location.search).get('ride')==='1'
+ let p=start(mountedStart),time=0,yaw=p.yaw+(mountedStart?.439:.245),pitch=.151,orbit=0,notice=0,mode='',last=performance.now(),mouse,stick,drag,gas=0,turn=0,brake=null
  let saved=true
  const keys=new Set(),pointer=new T.Vector3()
  function msg(text,seconds=2.9){
@@ -85,7 +83,7 @@ async function boot(){
    content=`<p>Hội An, tháng 4 năm 2000. Sáng mai con rời phố. Máy ảnh của ba còn ba kiểu phim. Hãy giữ lại những nơi nhà mình từng qua.</p>
    <p>Đi tới dấu máy ảnh, phanh rồi chụp. Tự do khám phá sau khi chụp đủ ba tấm.</p><p class="help">W / S ga và lùi · A / D rẽ · E lên xuống xe · Space phanh khi lái, nhảy khi đi bộ · Shift chạy · X chạy nước rút · Cuộn chuột để thu phóng · F chụp · M bản đồ · C nhìn thẳng · R về bến · Rê chuột hoặc vuốt để nhìn.</p>
    <p class="help">Câu chuyện và sơ đồ phố là hư cấu, lấy cảm hứng từ Hội An quanh năm 2000.</p>`
-   footer=btn('album','Xem phim')+btn('return','Về bến')+btn('quality',light?'Bật bóng đổ':'Chế độ nhẹ')+`<a href="${online?'../':'./Hoi-An.html'}">Hội An thế kỷ XVII</a>`
+   footer=btn('album','Xem phim')+btn('return','Về bến')+btn('quality',light?'Bật bóng đổ':'Chế độ nhẹ')+`<a href="${online?'../hoi-an/':'./Hoi-An.html'}">Hội An thế kỷ XVII</a>`
   }else if(m==='map'){
    title='Đường phố Hội'
    content=`<canvas id="map" width="900" height="427"></canvas><p>${stops[album.length]?'Điểm chụp tiếp theo · '+stops[album.length].name:'Đã chụp đủ ba tấm. Tự do khám phá phố Hội.'}</p><p class="help">Bắc ở trên · Vàng là điểm cần tới · Trắng là vị trí của bạn · Đỏ là xe đã đỗ</p>`
@@ -165,7 +163,7 @@ async function boot(){
   if(k==='pause'||k==='map'||k==='album'||k==='reset')return mode===k?close():panel(k)
   if(k==='quality'){light=!light;resize();return close()}
   if(k==='confirm'){album=[];save();close();return msg('Đã lắp cuộn phim mới.')}
-  if(k==='return'){p=start();pitch=.151;yaw=p.yaw+.245;orbit=0;return close()}
+  if(k==='return'){p=start(mountedStart);pitch=.151;yaw=p.yaw+.245;orbit=0;return close()}
   if(mode)return
   if(k==='jump')jump(p)
   if(k==='ride'){
@@ -215,30 +213,35 @@ async function boot(){
   if(brake===e.pointerId)brake=null
   if(drag?.id===e.pointerId)drag=null
  }
+ function label(id,value){
+  const el=by(id)
+  if(el.textContent!==value)el.textContent=value
+ }
+ let nextMap=0
  function display(){
   const q=stops[album.length],speed=Math.abs(p.v),inside=near(p,q)
-  by('counter').textContent='HỘI AN   /   2000　 •　 '+album.length+' / 3'
-  by('goal').textContent=q?(inside?'Dừng lại và chụp ảnh':'Chụp '+q.name.toLowerCase()):'Tự do khám phá'
+  label('counter','HỘI AN   /   2000　 •　 '+album.length+' / 3')
+  label('goal',q?(inside?'Dừng lại và chụp ảnh':'Chụp '+q.name.toLowerCase()):'Tự do khám phá')
   Array.from(by('progress').children).forEach((el,i)=>el.classList.toggle('done',i<album.length))
-  by('aim').hidden=!q||!!inside
+  if(by('aim').hidden!==(!q||!!inside))by('aim').hidden=!q||!!inside
   if(q&&!inside){
    pointer.set(q.x,2.08,q.z).project(camera)
    const out=pointer.z>1||Math.abs(pointer.x)>.87||Math.abs(pointer.y)>.82
    const a=angle(Math.atan2(p.x-q.x,p.z-q.z)-yaw)
    by('aim').style.left=(out?(a>0?9:91):50+45*pointer.x)+'%'
    by('aim').style.top=(out?50:clamp(50-50*pointer.y,25,66))+'%'
-   by('meters').textContent=Math.ceil(dist(p,q))+' m'
+   label('meters',Math.ceil(dist(p,q))+' m')
   }
-  if(notice<=0)by('prompt').textContent=inside?(speed>1?'Phanh để chụp':mobile?'Chạm máy ảnh để chụp':'F   Chụp ảnh'):''
-  by('street').textContent=p.z>0?'Bến sông':p.z< -28?'Phố trong':'Ngõ thợ may'
-  by('speed').textContent=p.riding?String(Math.round(speed*3.6)).padStart(2,'0'):''
-  by('unit').textContent=p.riding?'KM/H':'ĐI BỘ'
-  by('keys').textContent=p.riding?'W S   Ga / Lùi　　 A D   Rẽ　　 Space   Phanh　　 E   Xuống xe　　 F   Chụp':'WASD   Đi　　 Shift   Chạy　　 X   Nước rút　　 Space   Nhảy　　 E   Lên xe　　 F   Chụp'
-  by('mount').textContent=p.riding?'Xuống':'Lên xe'
-  by('jump').hidden=p.riding
-  by('brake').textContent=p.riding?'Phanh':'Chạy'
+  if(notice<=0)label('prompt',inside?(speed>1?'Phanh để chụp':mobile?'Chạm máy ảnh để chụp':'F   Chụp ảnh'):'')
+  label('street',p.z>0?'Bến sông':p.z< -28?'Phố trong':'Ngõ thợ may')
+  label('speed',p.riding?String(Math.round(speed*3.6)).padStart(2,'0'):'')
+  label('unit',p.riding?'KM/H':'ĐI BỘ')
+  label('keys',p.riding?'W S   Ga / Lùi　　 A D   Rẽ　　 Space   Phanh　　 E   Xuống xe　　 F   Chụp':'WASD   Đi　　 Shift   Chạy　　 X   Nước rút　　 Space   Nhảy　　 E   Lên xe　　 F   Chụp')
+  label('mount',p.riding?'Xuống':'Lên xe')
+  if(by('jump').hidden!==p.riding)by('jump').hidden=p.riding
+  label('brake',p.riding?'Phanh':'Chạy')
   by('shutter').classList.toggle('ready',!!inside)
-  chart(by('mini'),false)
+  if(time>=nextMap){chart(by('mini'),false);nextMap=time+.05}
  }
  const held=(a,b)=>+(keys.has(a)||keys.has(b))
  function frame(now){
@@ -257,16 +260,13 @@ async function boot(){
    const side=i%2?1:-1
    fn({x:side*((time*3.54+i*28.32+37)%110-55),z:(i<2?2.47:-18)+side*(i%2?1.78:1.19),yaw:-side*pi/2,riding:true,v:3.54,lean:0,roll:time*3.54})
   })
-  walkers.forEach((fn,i)=>{
-   const f=time*.042+i*2.1+.061
-   fn(51*Math.cos(f),[5.62,-.59,-14.995,-20.95,-37][i%5]+Math.sin(f)*.139,Math.sin(f)>0?pi/2:-pi/2,time,p)
-  })
+  walkers.forEach((fn,i)=>fn(pedestrianPath(i,time),time,p))
   follow(p,yaw,pitch,dt)
   renderer.render(scene,camera)
   display()
   requestAnimationFrame(frame)
  }
- if(location.hash==='#test')window.observe=()=>structuredClone({player:p,rig:player.inspect(),yaw,mode,time,photos:album.length,camera:camera.position.toArray()})
+ if(location.hash==='#test')window.observe=()=>structuredClone({player:p,rig:player.inspect(),crowd:walkers.map(w=>w.inspect()),yaw,mode,time,photos:album.length,camera:camera.position.toArray()})
  by('load').remove();document.body.dataset.loaded='yes'
  frame(performance.now())
 }
