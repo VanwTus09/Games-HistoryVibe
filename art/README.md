@@ -4,6 +4,18 @@ Open [HoiAn.blend](HoiAn.blend) in Blender 4.5 LTS to inspect three adjacent sho
 
 The architecture is an original interpretation of Hội An. The [Sketchfab scene by WannesVanHooste](https://sketchfab.com/3d-models/cityscene-hoi-an-vietnam-3ba1b177678a42198c9bb5b277211a3d) provided a visual reference for the waterfront. No mesh or texture from that scene is distributed here.
 
+## Hội An 2000
+
+Open [Shopfronts.blend](Shopfronts.blend) for the waterfront variants with inset shops. The [film GLB](../public/models/Shopfronts.glb) has the same layer names as the port model. Use the film switch to rebuild its two files independently. Back up manual edits first.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P art/port.py -- --film
+npm run build
+npm test
+```
+
+The shop bays are scenery seen from the pavement. The street adds the signs, carts, potted plants, bougainvillea and people at runtime. See [the market notes](../NOTES.md) for references.
+
 ## Rebuild
 
 From the repository root, run the following with Blender 4.5, Node and the project dependencies installed. Back up manual edits first. The Python generator overwrites both the Blender file and [the runtime GLB](../public/models/HoiAn.glb).

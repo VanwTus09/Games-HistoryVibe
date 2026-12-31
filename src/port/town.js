@@ -319,6 +319,10 @@ export function town(scene,houses,modern){
    }
    for(const k of [-1,0,1]){
     const mx=s*x+k*.83
+    if(modern)for(let j=0;j<24;j++){
+     const a=j*pi/12,dx=Math.cos(a),dz=Math.sin(a)
+     rod(0x754b28,[mx+.263*dx,.06,z+.263*dz],[mx+.408*dx,.61,z+.408*dz],.007)
+    }
     piece(ribs,0xb87c3a,mx,.014,z,1,1,1)
     for(const t of [.194,.218,.435,.47,.588]){
      const radius=t>.57?.412:t>.4?.39:t*.26+.273
@@ -326,7 +330,8 @@ export function town(scene,houses,modern){
     }
     for(let j=0;j<19;j++){
      const r=Math.sqrt(j)*.071
-     piece(orb,[0xea8d21,0x91a242,0xb9351c][k+1],mx+Math.cos(j*2.4)*r,.792-j*.009,z+Math.sin(j*2.4)*r,.099,.089,.099)
+     if(modern&&j%3===0)piece(leaf,0x435728,mx+Math.cos(j*2.4)*r+.042,.876-j*.009,z+Math.sin(j*2.4)*r,.03,.011,.075,.34,j,0)
+     piece(orb,(modern?[0xda821c,0x789341,0xac3a26]:[0xea8d21,0x91a242,0xb9351c])[k+1],mx+Math.cos(j*2.4)*r,.792-j*.009,z+Math.sin(j*2.4)*r,.099,.089,.099)
     }
    }
   }
@@ -352,8 +357,8 @@ export function town(scene,houses,modern){
    lamp(x+k*2.14,3.09,9,1.42);glow(scene,x+k*2.14,3.09,9,2.15,0xff7c23,.39)
   }
  }
- for(const [i,{x,z}] of markets.entries()){
-  const y=modern?(i===2?-22.1:-2.67):z-1.38,c=[0xb52521,0x147373,0xb57328][i]
+ if(!modern)for(const [i,{x,z}] of markets.entries()){
+  const y=z-1.38,c=[0xb52521,0x147373,0xb57328][i]
   for(const s of [-1,1])for(const k of [-1,1])b(timber,x+2*s,1.35,y+.78*k,.1,2.7,.1)
   b(timber,x,.45,y,4.14,.88,1.533)
   b(0x99633b,x,.9,y,4.3,.083,1.676)

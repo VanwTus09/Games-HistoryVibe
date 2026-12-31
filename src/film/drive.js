@@ -33,10 +33,12 @@ export function start(riding=false){
 
 // Walk the two sides of a pavement at a steady speed, turning around on
 // semicircles. The imported skinned mesh faces local +Z.
-const lanes=[5.62,-.59,-14.995,-20.95,-37]
+const lanes=[5.07,-.56,-15.43,-20.95,-37]
+const r=.23,half=102+pi*r
+const walkOffsets={1:half+69.47,5:half+65,6:72,11:133}
 export function pedestrianPath(i,time){
- const r=.23,half=102+pi*r
- const distance=time*(1.18+.083*(i%5))+i*39.73+4
+ const offset=walkOffsets[i]??i*39.73+4
+ const distance=time*(1.18+.083*(i%5))+offset
  const s=distance%(2*half),side=s<half?1:-1
  const u=s%half,turn=Math.max(0,u-102)/r
  return {

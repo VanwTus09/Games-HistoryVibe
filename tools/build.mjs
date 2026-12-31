@@ -40,12 +40,13 @@ function templeAssets(game='3d') {
   const film=game==='film'
   const port=film||game==='port'
   const hero = film ? readFileSync('public/models/CasualMan.glb').toString('base64') : undefined
+  const vendor = film ? readFileSync('public/models/Vendor.glb').toString('base64') : undefined
   const bodyAO = film ? readFileSync('public/models/CasualMan.ao').toString('base64') : undefined
   const file = film ? undefined : gzipSync(readFileSync('public/models/TuPhuc.glb'), {level:9}).toString('base64')
-  const shops = port ? gzipSync(readFileSync('public/models/HoiAn.glb'), {level:9}).toString('base64') : undefined
+  const shops = port ? gzipSync(readFileSync(film ? 'public/models/Shopfronts.glb' : 'public/models/HoiAn.glb'), {level:9}).toString('base64') : undefined
   const surfaces = port ? Object.fromEntries(readdirSync('public/port').filter(name=>name.endsWith('.jpg')).sort().map(name=>[name,inline('public/port/'+name,'image/jpeg')])) : undefined
   if(film)for(const name of readdirSync('public/film').filter(n=>n.endsWith('.jpg')).sort())surfaces[name]=inline('public/film/'+name,'image/jpeg')
-  return 'const ASSETS=' + JSON.stringify(film ? {surfaces,shops,hero,bodyAO,film:true} : {file, icons:iconsFor(game), logo, music, surfaces, shops}) + ';\n'
+  return 'const ASSETS=' + JSON.stringify(film ? {surfaces,shops,hero,vendor,bodyAO,film:true} : {file, icons:iconsFor(game), logo, music, surfaces, shops}) + ';\n'
 }
 
 for (const dir of ['play', 'dist/hoi-an', 'dist/2000', 'dist/an-oan', 'dist/tu-phuc']) mkdirSync(dir, {recursive:true})

@@ -5,6 +5,8 @@ import {clamp,dist,pi,buildings} from '../port/game.js'
 import {prepareHuman,pedestrian} from './human.js'
 import {followCamera} from './camera.js'
 import {vehicle} from './rider.js'
+import {vendors,carrierIds} from './hawker.js'
+import {steam} from './market.js'
 import {district} from './street.js'
 import {start,drive,jump,pedestrianPath,angle,near,mount,roads,across,stops} from './drive.js'
 
@@ -38,13 +40,20 @@ async function boot(){
  const raw=Uint8Array.from(atob(ASSETS.shops),c=>c.charCodeAt(0))
  const glb=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  const loader=new GLTFLoader()
- const [buildingsGLB,personGLB]=await Promise.all([loader.parseAsync(glb,''),loader.parseAsync(Uint8Array.from(atob(ASSETS.hero),c=>c.charCodeAt(0)).buffer,'')])
+ const actor=data=>loader.parseAsync(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer,'')
+ const [buildingsGLB,personGLB,vendorGLB]=await Promise.all([loader.parseAsync(glb,''),actor(ASSETS.hero),actor(ASSETS.vendor)])
  const model=buildingsGLB.scene,asset=prepareHuman(personGLB)
  const follow=followCamera(camera)
  await Promise.all([document.fonts.load('700 60px "Be Vietnam Pro"','Hội An Cà Phê'),document.fonts.load('700 80px Lora','Phố Hội')])
  const world=town(scene,model,district(scene)),player=vehicle(scene,asset)
  const traffic=Array.from({length:4},(_,i)=>vehicle(scene,asset,i+1))
- const walkers=Array.from({length:14},(_,i)=>pedestrian(scene,asset,i))
+ const vapour=steam(scene)
+ const seller=vendors(scene,vendorGLB)
+ const walkers=Array.from({length:14},(_,i)=>carrierIds.includes(i)?seller(i):pedestrian(scene,asset,i))
+ const merchants=[[-19,-2.72,.1],[-14.07,-2.62,.19],[23.05,-2.53,-.27],[18.14,-2.71,.26],[-.48,-22.19,-.2]].map(([x,z,yaw],i)=>{
+  const pose=seller(i,false)
+  return t=>pose({x,z,yaw},t+i)
+ })
  const hud=document.createElement('main')
  hud.innerHTML=`<section id="job"><small id="counter"></small><strong id="goal"></strong><div id="progress"><i></i><i></i><i></i></div></section>
  <header><button data-action="album" title="Cuộn phim" aria-label="Cuộn phim">${icon('album')}</button><button data-action="map" title="Bản đồ" aria-label="Bản đồ">${icon('map')}</button><button data-action="pause" title="Tạm dừng" aria-label="Tạm dừng">${icon('pause')}</button></header>
@@ -62,7 +71,7 @@ async function boot(){
   if(Array.isArray(data)&&data.length<=3&&data.every(v=>typeof v==='string'&&/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(v)))album=data
  }catch{}
  const mountedStart=new URLSearchParams(location.search).get('ride')==='1'
- let p=start(mountedStart),time=0,yaw=p.yaw+(mountedStart?.439:.245),pitch=.151,orbit=0,notice=0,mode='',last=performance.now(),mouse,stick,drag,gas=0,turn=0,brake=null
+ let p=start(mountedStart),time=0,yaw=p.yaw+(mountedStart?.439:.38),pitch=.151,orbit=0,notice=0,mode='',last=performance.now(),mouse,stick,drag,gas=0,turn=0,brake=null
  let saved=true
  const keys=new Set(),pointer=new T.Vector3()
  function msg(text,seconds=2.9){
@@ -163,7 +172,7 @@ async function boot(){
   if(k==='pause'||k==='map'||k==='album'||k==='reset')return mode===k?close():panel(k)
   if(k==='quality'){light=!light;resize();return close()}
   if(k==='confirm'){album=[];save();close();return msg('Đã lắp cuộn phim mới.')}
-  if(k==='return'){p=start(mountedStart);pitch=.151;yaw=p.yaw+.245;orbit=0;return close()}
+  if(k==='return'){p=start(mountedStart);pitch=.151;yaw=p.yaw+.38;orbit=0;return close()}
   if(mode)return
   if(k==='jump')jump(p)
   if(k==='ride'){
@@ -260,6 +269,8 @@ async function boot(){
    const side=i%2?1:-1
    fn({x:side*((time*3.54+i*28.32+37)%110-55),z:(i<2?2.47:-18)+side*(i%2?1.78:1.19),yaw:-side*pi/2,riding:true,v:3.54,lean:0,roll:time*3.54})
   })
+  vapour(time)
+  merchants.forEach(update=>update(time))
   walkers.forEach((fn,i)=>fn(pedestrianPath(i,time),time,p))
   follow(p,yaw,pitch,dt)
   renderer.render(scene,camera)

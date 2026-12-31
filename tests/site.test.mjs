@@ -100,3 +100,22 @@ test('Hội An 2000 embeds the licensed glTF skin, motions, PBR maps and matchin
  for(const data of [file,ao])assert.ok(local.includes(data.toString('base64')))
  assert.ok(!readFileSync('play/Hoi-An.html','utf8').includes(file.toString('base64')))
 })
+
+test('The film embeds the cutaway shop models and the two motions used by the vendors',()=>{
+ const file=readFileSync('public/models/Shopfronts.glb')
+ const vendor=readFileSync('public/models/Vendor.glb')
+ const doc=b=>JSON.parse(b.toString('utf8',20,b.readUInt32LE(12)+20))
+ const model=doc(file),actor=doc(vendor)
+ const web=readFileSync('dist/2000/index.html','utf8')
+ assert.ok(gunzipSync(Buffer.from(web.match(/"shops":"([A-Za-z0-9+/=]+)"/)[1],'base64')).equals(file))
+ assert.ok(web.includes(vendor.toString('base64')))
+ assert.match(actor.asset.copyright,/CC0 1.0/)
+ for(const clip of ['idle-subtle','walk'])assert.ok(actor.animations.some(a=>a.name===clip))
+ for(const joint of ['Head','LeftUpperArm','LeftLowerArm','LeftHand'])assert.ok(actor.nodes.some(n=>n.name===joint))
+ for(const name of ['Silk','Tea','Kiln']){
+  const trim=model.meshes.find(m=>m.name===name+'_Trim')
+  const a=trim.primitives[0].attributes
+  assert.equal(model.accessors[a.COLOR_0].count,model.accessors[a.POSITION].count)
+  assert.ok(model.accessors[a.POSITION].max[2]>4.2)
+ }
+})

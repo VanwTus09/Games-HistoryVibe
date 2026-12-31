@@ -9,7 +9,7 @@ const follow=(rate,dt)=>1-Math.exp(-rate*dt)
 
 // Solve a two-bone chain in model space. Keep segment lengths intact and
 // choose the elbow/knee plane with a pole direction. The source bind axes are identity.
-function reach(a,b,c,target,pole){
+export function reach(a,b,c,target,pole){
  const origin=a.getWorldPosition(v()),direction=target.clone().sub(origin)
  const ab=b.position.length(),bc=c.position.length()
  const d=clamp(direction.length(),Math.abs(ab-bc)+.001,ab+bc-.001)
@@ -272,8 +272,8 @@ function dress(root,asset,index){
  mesh.frustumCulled=true
  if(index%3!==1){
   const hat=new T.Mesh(brim,straw)
-  hat.position.set(0,.206,-.012)
-  hat.rotation.x=.089
+  hat.position.set(0,.271,-.016)
+  hat.rotation.x=-.047
   hat.castShadow=true
   root.getObjectByName('Head').add(hat)
  }

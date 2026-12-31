@@ -23,8 +23,15 @@ try{
  assert.equal(idle.player.riding,false)
  await wait(t=>observe().time>=t+.18,idle.time)
  const moving=await state()
+ const carriers=moving.crowd.filter(person=>person.baskets)
+ assert.equal(carriers.length,4)
+ for(const {baskets} of carriers){
+  assert.equal(baskets.length,2)
+  assert.ok(baskets.every(a=>Number.isFinite(a)&&Math.abs(a)<.09))
+ }
  for(const [index,person] of moving.crowd.entries()){
   const prior=idle.crowd[index]
+  if(person.baskets)assert.notDeepEqual(person.baskets,prior.baskets)
   assert.ok(person.dx*(person.x-prior.x)+person.dz*(person.z-prior.z)>0,'walker '+index+' faces travel')
  }
  assert.equal(idle.rig.bones,17)
@@ -80,7 +87,7 @@ try{
  await page.waitForURL(new URL('/2000/',base).href)
  await page.waitForFunction(()=>document.body.dataset.loaded==='yes')
  assert.deepEqual(errors,[])
- console.log('PASS',server?'preview':'public','home, pedestrian direction, legacy port round trip, skinning, idle, contact, orbit, zoom, jump, landing, riding, walk, jog and sprint')
+ console.log('PASS',server?'preview':'public','home, four moving basket pairs, pedestrian direction, legacy port round trip, skinning, idle, contact, orbit, zoom, jump, landing, riding, walk, jog and sprint')
 }finally{
  server?.close()
  await browser.close()

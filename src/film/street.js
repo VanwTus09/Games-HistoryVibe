@@ -1,26 +1,56 @@
 import * as T from 'three'
+import {shadow} from '../3d/world.js'
+import {enamel,foodCarts} from './market.js'
 import {poles,roads,across} from './drive.js'
 import {parked} from './rider.js'
 import {buildings,pi} from '../port/game.js'
 
-const names=['ẢNH MÀU','MAY LAN','CÀ PHÊ','BAO TÍN','CƠM GÀ','MINH TÂM','MÌ QUẢNG','ĐỒNG HỒ','BƯU ĐIỆN','CAO LẦU','ÁO DÀI','HIỆU SÁCH','ĐÔNG Y','XE ĐẠP']
+const canvas=new T.BoxGeometry()
+const names=['ẢNH MÀU','GỐM THANH HÀ','LỤA HỘI AN','BẢO TÍN','MAY LAN','MINH TÂM','ĐÔNG Y','ÁO DÀI','BƯU ĐIỆN','GỐM SỨ','VẢI TƠ','HIỆU SÁCH','TRÀ SEN','XE ĐẠP']
 function board(scene,x,y,z,i,across=false){
- const canvas=document.createElement('canvas')
- canvas.width=512;canvas.height=204
- const g=canvas.getContext('2d')
- const colors=[['#e2cd97','#932b23'],['#31596a','#efe7cb'],['#942f29','#f4d78d'],['#e9e1cf','#213856']][i%4]
- g.fillStyle=colors[0];g.fillRect(0,0,512,204)
- g.strokeStyle=g.fillStyle=colors[1];g.lineWidth=6;g.strokeRect(10,10,492,184)
- g.textAlign='center';g.font='bold 81px "Be Vietnam Pro",sans-serif'
- g.fillText(names[i%names.length],256,105,447)
- g.fillRect(80,128,352,3);g.font='600 28px "Be Vietnam Pro",sans-serif'
- g.fillText('HỘI AN   •   ĐT  86 '+(1500+i*17),256,170)
- const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
- const label=new T.Mesh(new T.BoxGeometry(1.78,.674,.046),new T.MeshStandardMaterial({map:tex}))
- label.position.set(x,y,z);if(across)label.rotation.y=-pi/2
- label.castShadow=label.receiveShadow=true;scene.add(label)
+ const colors=[['#ebd6aa','#882b23'],['#245565','#e5dcb9'],['#7e3024','#f1d989'],['#e9e1cf','#213856']][i%4]
+ const name=names[i%names.length]
+ enamel(scene,x,y,z,across?1.33:1.64,across?.554:.432,name,...colors,'HỘI AN    •    ĐT  86 '+(1500+i*17),across?-pi/2:0)
 }
 export const district=scene=>({b,piece,rod,panel,pole,orb,rnd,sign,jar})=>{
+ foodCarts(scene,{b,piece,pole,orb,rod,jar,rnd})
+ for(const x of [13.5,23.6,45])for(const k of [-1,1]){
+  const contact=shadow(scene,1.52)
+  contact.position.set(k*x,.021,-2)
+  contact.scale.x=3.92
+ }
+ const bounce=new T.DirectionalLight(0xffebd3,.75)
+ bounce.position.set(-.77,.42,.69)
+ scene.add(bounce)
+ // Thin, folded leaves and bracts catch light at different angles.
+ const sprig=new T.BufferGeometry()
+ sprig.setAttribute('position',new T.Float32BufferAttribute([
+  0,0,0,-.44,.45,.175,0,.43,.04,0,1,0,.44,.45,.175
+ ],3))
+ sprig.setIndex([0,2,1,1,2,3,0,4,2,2,4,3,1,2,0,3,2,1,2,4,0,3,4,2])
+ const normals=[]
+ for(let j=0;j<5;j++)normals.push(j===1?.51:j===4?-.51:0,.23,.81)
+ sprig.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+ function vine(x,z,side){
+  const greens=[0x254126,0x486333,0x6a883d,0x3f5525]
+  const pinks=[0xbc2453,0xea517a,0xad214d,0xee7486]
+  let prev=[x,.04,z]
+  for(let i=0;i<30;i++){
+   const p=[x+Math.sin(i*.78)*.081+side*Math.max(i-15,0)*.144,Math.min(3.21,.22*i+.18)+.136*Math.sin(i*.582),z+.018*i]
+   rod(0x533624,prev,p,.047-i*.001)
+   prev=p
+   if(i<6)continue
+   const n=i>14?14:4
+   for(let j=0;j<n;j++){
+    const a=j*2.398+i
+    const dx=p[0]+.21*Math.sin(a),dy=p[1]+rnd()*.43-.18,dz=p[2]+.237*Math.cos(a)
+    piece(sprig,greens[j%4],dx,dy,dz,.113,.153,.11,1+rnd()*2,a,.81)
+    if(j%3===1){
+     for(let k=0;k<3;k++)piece(sprig,pinks[(i+j+k)%4],dx,dy,dz+.068,.077,.085,.089,.9,a+k*2.1,.47)
+    }
+   }
+  }
+ }
  const grey=0x737267,wire=0x302d29
  // Three roads parallel to the river, joined by narrower lanes.
  for(const z of roads){
@@ -57,15 +87,30 @@ export const district=scene=>({b,piece,rod,panel,pole,orb,rnd,sign,jar})=>{
  }
  for(const [i,{x,z}] of buildings.entries()){
   const y=z+4.26
-  board(scene,x,2.468,y,i)
+  if(i%4===0||i===2)vine(x-2.558,y+.098,1)
+  board(scene,x,2.757,y,i)
+  enamel(scene,x-2.84,1.996,z+3.976,.217,.148,String(16+i*2),'#284b5b','#f9edce')
+  // Two vermilion paper strips on the central doorposts.
+  if(i%3!==1)for(const side of [-1,1]){
+   b(0x922d20,x+side*.894,1.47,z+4.118,.107,1.15,.015)
+   for(let k=0;k<6;k++){
+    b(0xe6b052,x+side*.894,1.92-.177*k,z+4.13,.058,.058,.009,0,0,pi/4)
+    b(0x8d2b1e,x+side*.894,1.92-.177*k,z+4.138,.022,.022,.008)
+   }
+  }
   if(i%3!==2){
    const side=x+2.23
    rod(wire,[side,3.02,y],[side,3.02,y+1.85],.031)
    board(scene,side,2.641,y+1.003,i,true)
   }
-  if(i%2===0){
+  if(i%2===0&&i!==0){
    // Textile sunshades and clothes rails under the eaves.
-   for(let j=-7;j<=7;j++)b(j%2?0xeee6c8:(i%4?0x325467:0xa2603a),x+.317*j,2.976,y+.912,.319,.044,2.247,.227)
+   for(let j=-7;j<=7;j++){
+    const tint=j%2?0xe1d2af:(i%4?0x456877:0xa5674d)
+    const xx=x+.317*j
+    piece(canvas,tint,xx,3.015,y+.912,.319,.032,2.247,.227)
+    piece(canvas,tint,xx,2.683,y+2.005,.318,.161,.019)
+   }
    for(const k of [-1,1])rod(grey,[x+2.25*k,2.683,y+2],[x+2.25*k,1.717,y],.024)
   }
   if(i%4===0){
@@ -74,12 +119,12 @@ export const district=scene=>({b,piece,rod,panel,pole,orb,rnd,sign,jar})=>{
     for(const t of [-1,1])for(const f of [-1,1])piece(pole,0x8b2314,x+1.7*k+t*.162,.145,y+.66+f*.164,.021,.29,.021)
    }
   }
-  if(i%3===0)parked(scene,x+.67,y+1.04,-1.28)
+  if(i%3===0)parked(scene,x+1.86,y+1.04,-1.28)
   if(i%4===1){
    piece(jar,0x9b6040,x+1.71,0,y+.617,.65,.86,.65)
    for(let j=0;j<18;j++){
     const a=pi*j/9
-    piece(orb,rnd()>.5?0x435c34:0x7b8937,x+1.71+.174*Math.sin(a),1+rnd()*.3,y+.617+.174*Math.cos(a),.069,.32,.049,.72,a,0)
+    piece(sprig,rnd()>.5?0x435c34:0x7b8937,x+1.71+.174*Math.sin(a),.706,y+.617+.174*Math.cos(a),.16,.42+rnd()*.25,.11,.57,a,0)
    }
   }
  }

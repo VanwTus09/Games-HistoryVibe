@@ -1,4 +1,12 @@
-# Sử Việt · 2.8.1
+# Sử Việt · 2.9.0
+
+## The waterfront market
+
+The [Blender shopfronts](art/Shopfronts.blend) use recessed displays, wooden doors with hinged panels, brass rings and carved door eyes. The paired rosettes reference [the Hội An heritage site’s description of mắt cửa](https://hoianworldheritage.org.vn/vi/news/Du-lich-Hoi-An/khach-tay-nhin-qua-mat-cua-pho-hoi-2616.hwh). The [street-vendor photograph](https://artsandculture.google.com/asset/street-vendor-in-hoi-an/PgFF3XAH9SME9w?hl=vi) informed the silhouette. The storefronts, business names and cart positions are fictional. Players can look into the displays from the pavement. Interiors and sales are scenery.
+
+Four of the fourteen walkers carry produce or flowers and five more vendors tend the stalls. [Hawker animation](src/film/hawker.js) places a bent bamboo pole at the animated shoulder, poses one arm to steady it and swings two woven trays per carrier. The swing is keyed to stride phase. Baskets have no physics colliders. The [carts](src/film/market.js) sell cao lầu, bánh mì and chè bắp along the walking route.
+
+[Vendor.glb](public/models/Vendor.glb) is the rigged download of [Mint’s T-Pose Female Character](https://mint.gg/free-3d-models/t-pose-female-character), distributed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The file credits Mint for the mesh and Mesh2Motion for the walk and idle clips. All vendors share this model. The game adds fabric colours, hats, straps, poles and baskets. Rebuild instructions are in [art/README.md](art/README.md).
 
 ## Walking through Hội An
 
@@ -6,7 +14,7 @@ The home page, `/2000/` and the standalone film open on foot beside the parked m
 
 Ground movement follows input on the first simulation step while the model eases into turns. Tests at 30, 60 and 120 Hz check acceleration, braking and reversal. Pedestrians follow the tangent of a continuous path around both ends of the lane. The browser test compares the visible rig direction with displacement for each pedestrian.
 
-- The [character system](src/film/human.js) shares the [CC0 model and PBR maps](public/models/CasualMan.md) across the player, cyclists and pedestrians. The crowd reuses the same face. Clothes and body scale vary. Passers-by farther than 28 metres update their poses at most 12 times per second.
+- The [character system](src/film/human.js) shares the [CC0 model and PBR maps](public/models/CasualMan.md) across the player, cyclists and ten pedestrians. The other pedestrians share the player mesh. Clothes and body scale vary. Passers-by farther than 28 metres update their poses at most 12 times per second.
 - The mixer blends five skeletal clips. Travel distance advances stride phase. A sample of the skinned shoe vertices controls body height and contact shadows over the road and pavements. This approximation can slide on turns and steps. The jump plays a takeoff and landing arc within the existing collision boundaries.
 - Two-bone solves place the rider’s wrists and ankles. The pedestrian rig has a static face and no independent finger joints. Cyclists share a pedal loop computed once at load time.
 - The [camera](src/film/camera.js) tracks the shoulder, shortens its distance near walls and eases back out. On touch devices the lightweight mode keeps baked occlusion and contact shadows. Enable sun shadows from the pause panel.

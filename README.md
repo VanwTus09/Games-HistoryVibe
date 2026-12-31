@@ -6,6 +6,8 @@
 
 [![Walking along the river in Hội An](media/film/character.jpg)](https://su-viet-dem-tu-phuc.kh-ng-gian-l-7910.chatgpt.site/)
 
+[Flower vendor and cao lầu cart](media/film/vendor.jpg) · [Shopfront](media/film/shop.jpg) · [Door joinery](media/film/door.jpg) · [Blender source](art/Shopfronts.blend)
+
 [Character close-up](media/film/close-up.jpg) · [Motorcycle view](media/film/river.jpg) · [Rigged model and licence](public/models/CasualMan.md)
 
 You leave town tomorrow. Your father's camera has three exposures left. Ride along the river, explore the tailor's lane and take the last photograph before leaving. The town is fictional and inspired by the turn of the millennium.
